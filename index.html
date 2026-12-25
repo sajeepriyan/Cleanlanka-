@@ -3873,7 +3873,7 @@ body.cl-auth-home .cl-home-nav-actions .cl-home-login[onclick*="openLoginPage"]{
 
 <link rel="stylesheet" href="/assets/character-motion.css?v=20261120-layerfix">
 <script defer src="/assets/character-motion.js?v=20261110"></script>
-<link rel="stylesheet" href="assets/mobile-job-grid.css?v=20261225-clear-workers">
+<link rel="stylesheet" href="assets/mobile-job-grid.css?v=20261225-2x2-all">
 
 <style id="cl-job-card-natural-height-20261116">
 /* Cards use their content height even when an adjacent panel is taller. */
@@ -4985,10 +4985,21 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   #clGovernmentJobsHome #clGovernmentJobsHomeHeading{font-size:21px}
   #clGovernmentJobsHome .cl-govt-sl-flag{width:46px;height:23px}
   #clGovernmentJobsHome .cl-govt-banner p{font-size:12px}
-  #clGovernmentJobsHome .cl-govt-inner{padding:14px}
+  #clGovernmentJobsHome .cl-govt-inner{padding:12px}
   #clGovernmentJobsHome .cl-govt-fields{grid-template-columns:minmax(0,1.08fr) minmax(0,.88fr);gap:8px}
   #clGovernmentJobsHome #homeGovtSearchButton{grid-column:1/-1;width:100%;min-height:44px}
-  #clGovernmentJobsHome #homeGovtJobResults{grid-template-columns:1fr;max-height:420px}
+  #clGovernmentJobsHome #homeGovtJobResults{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:465px;padding:2px 2px 8px}
+  #clGovernmentJobsHome .cl-govt-card{padding:10px;border-radius:13px;gap:5px}
+  #clGovernmentJobsHome .cl-govt-chips{gap:4px}
+  #clGovernmentJobsHome .cl-govt-chip{font-size:10px;padding:2px 6px}
+  #clGovernmentJobsHome .cl-govt-card h3{font-size:13px;line-height:1.28}
+  #clGovernmentJobsHome .cl-govt-dept{font-size:11px;line-height:1.35}
+  #clGovernmentJobsHome .cl-govt-dept svg{width:13px;height:13px;margin-top:1px}
+  #clGovernmentJobsHome .cl-govt-dept>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;min-width:0}
+  #clGovernmentJobsHome .cl-govt-close{font-size:11px;line-height:1.3}
+  #clGovernmentJobsHome .cl-govt-close svg{width:13px;height:13px}
+  #clGovernmentJobsHome .cl-govt-actions{gap:5px;padding-top:7px}
+  #clGovernmentJobsHome .cl-govt-btn{min-height:32px;padding:5px 7px;font-size:11px;border-radius:8px;flex:1 1 auto}
   #clGovernmentJobsHome .cl-govt-footer-cta{width:100%}
 }
 </style>
@@ -5423,28 +5434,29 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
    </aside>
   </div>
   <style id="cl-clear-worker-cards-20261225">
-  #homeMarketplace .cl-market-workers,
+  body #homeMarketplace section.cl-market-workers,
   #homeWorkerProfileModal{
     font-family:'Plus Jakarta Sans','Noto Sans Tamil','Noto Sans Sinhala',system-ui,-apple-system,sans-serif!important;
   }
-  #homeMarketplace .cl-market-workers .cl-find-worker-mark{
+  body #homeMarketplace section.cl-market-workers{padding:0!important;overflow:hidden!important}
+  body #homeMarketplace section.cl-market-workers .cl-find-worker-mark{
     width:36px!important;height:36px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#d3fbe7!important;flex:none!important;
   }
-  #homeMarketplace .cl-market-workers .cl-worker-ico{
+  body #homeMarketplace section.cl-market-workers .cl-worker-ico{
     width:18px!important;height:18px!important;color:#069950!important;flex:none!important;display:inline-block!important;
   }
-  #homeMarketplace .cl-worker-meta-bar{
+  body #homeMarketplace .cl-worker-meta-bar{
     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;
     margin:6px 0 11px!important;
   }
-  #homeMarketplace .cl-worker-meta-bar #homeWorkerMessage{
+  body #homeMarketplace .cl-worker-meta-bar #homeWorkerMessage{
     margin:0!important;font-size:13px!important;color:#476253!important;font-weight:700!important;line-height:1.45!important;
   }
-  #homeMarketplace .cl-worker-scroll-hint{
+  body #homeMarketplace .cl-worker-scroll-hint{
     display:inline-flex!important;align-items:center!important;gap:4px!important;
     font-size:11.5px!important;color:#5b7367!important;font-weight:700!important;
   }
-  #homeMarketplace #homeWorkerResults{
+  body #homeMarketplace #homeWorkerResults{
     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
     gap:12px!important;align-items:stretch!important;align-content:start!important;
     grid-auto-rows:auto!important;max-height:540px!important;
@@ -5452,115 +5464,148 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-gutter:stable!important;
     padding:2px 4px 8px 2px!important;
   }
-  #homeMarketplace #homeWorkerResults>article.cl-worker-compact,
-  #clServiceWorkers>article.cl-worker-compact{
+  body #homeMarketplace #homeWorkerResults>article.cl-worker-card.cl-worker-compact,
+  #clServiceWorkers>article.cl-worker-card.cl-worker-compact{
     display:flex!important;flex-direction:column!important;gap:9px!important;
+    grid-row:auto!important;grid-template-rows:none!important;grid-template-columns:none!important;grid-template-areas:none!important;
     height:auto!important;min-height:0!important;max-height:none!important;min-width:0!important;
     padding:15px!important;background:#fff!important;
     border:1px solid #dfe9e3!important;border-radius:16px!important;
-    box-shadow:0 3px 9px #163a280a!important;overflow:visible!important;
+    box-shadow:0 3px 9px #163a280a!important;overflow:hidden!important;
     transition:border-color .15s ease,box-shadow .15s ease!important;
   }
-  #homeMarketplace #homeWorkerResults>article.cl-worker-compact:hover,
-  #clServiceWorkers>article.cl-worker-compact:hover{
+  body #homeMarketplace #homeWorkerResults>article.cl-worker-card.cl-worker-compact:hover,
+  #clServiceWorkers>article.cl-worker-card.cl-worker-compact:hover{
     border-color:#9cd8b8!important;box-shadow:0 6px 16px #123e2a14!important;
   }
-  #homeMarketplace .cl-worker-top-row,
+  body #homeMarketplace #homeWorkerResults .cl-worker-top-row,
   #clServiceWorkers .cl-worker-top-row{
     display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-card-avatar,
-  #clServiceWorkers .cl-worker-compact .cl-worker-card-avatar{
-    width:40px!important;height:40px!important;flex:none!important;
+  body #homeMarketplace #homeWorkerResults .cl-worker-card-avatar,
+  #clServiceWorkers .cl-worker-card-avatar{
+    grid-area:auto!important;grid-row:auto!important;
+    width:40px!important;height:40px!important;min-width:40px!important;flex:none!important;
     display:flex!important;align-items:center!important;justify-content:center!important;
     border-radius:50%!important;background:#e4faee!important;border:1px solid #bce8cf!important;color:#087b48!important;
   }
-  #homeMarketplace .cl-worker-chips,
+  body #homeMarketplace #homeWorkerResults .cl-worker-chips,
   #clServiceWorkers .cl-worker-chips{
     display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important;min-width:0!important;
   }
-  #homeMarketplace .cl-worker-chip,
+  body #homeMarketplace #homeWorkerResults .cl-worker-chip,
   #clServiceWorkers .cl-worker-chip{
     display:inline-flex!important;align-items:center!important;border-radius:999px!important;
     padding:3px 9px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.35!important;
-    background:#e8f8ee!important;color:#14683c!important;
+    background:#e8f8ee!important;color:#14683c!important;white-space:nowrap!important;
   }
-  #homeMarketplace .cl-worker-presence,
+  body #homeMarketplace #homeWorkerResults .cl-worker-presence,
   #clServiceWorkers .cl-worker-presence{
     display:inline-flex!important;align-items:center!important;border-radius:999px!important;
     padding:3px 9px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.35!important;
-    background:#f1f5f9!important;color:#475569!important;
+    background:#f1f5f9!important;color:#475569!important;white-space:nowrap!important;
   }
-  #homeMarketplace .cl-worker-presence.text-emerald-700,
+  body #homeMarketplace #homeWorkerResults .cl-worker-presence.text-emerald-700,
   #clServiceWorkers .cl-worker-presence.text-emerald-700{
     background:#dcfce7!important;color:#047857!important;
   }
-  #homeMarketplace .cl-worker-presence::after,
+  body #homeMarketplace #homeWorkerResults .cl-worker-presence::after,
   #clServiceWorkers .cl-worker-presence::after{content:none!important;display:none!important}
-  #homeMarketplace .cl-worker-compact .cl-worker-card-info,
-  #clServiceWorkers .cl-worker-compact .cl-worker-card-info{
+  body #homeMarketplace #homeWorkerResults .cl-worker-card-info,
+  #clServiceWorkers .cl-worker-card-info{
+    grid-area:auto!important;grid-row:auto!important;grid-template-rows:none!important;
     display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-name,
-  #clServiceWorkers .cl-worker-compact .cl-worker-name{
+  body #homeMarketplace #homeWorkerResults .cl-worker-name,
+  #clServiceWorkers .cl-worker-name{
     font-size:16px!important;font-weight:900!important;line-height:1.35!important;
     color:#132239!important;margin:0!important;
-    white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+    white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:break-word!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-skill,
-  #clServiceWorkers .cl-worker-compact .cl-worker-skill{
+  body #homeMarketplace #homeWorkerResults .cl-worker-skill,
+  #clServiceWorkers .cl-worker-skill{
     display:flex!important;align-items:flex-start!important;gap:6px!important;
-    font-size:13.5px!important;font-weight:700!important;line-height:1.5!important;
+    font-size:13.5px!important;font-weight:700!important;line-height:1.45!important;
     color:#2e4a3d!important;margin:0!important;
-    white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
+    white-space:normal!important;overflow:hidden!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-skill svg,
-  #clServiceWorkers .cl-worker-compact .cl-worker-skill svg{
-    width:15px!important;height:15px!important;color:#087a45!important;flex:none!important;margin-top:3px!important;
+  body #homeMarketplace #homeWorkerResults .cl-worker-skill svg,
+  #clServiceWorkers .cl-worker-skill svg{
+    width:15px!important;height:15px!important;color:#087a45!important;flex:none!important;margin-top:2px!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-facts,
-  #clServiceWorkers .cl-worker-compact .cl-worker-facts{
-    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  body #homeMarketplace #homeWorkerResults .cl-worker-skill>span,
+  #clServiceWorkers .cl-worker-skill>span{
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;overflow-wrap:break-word!important;min-width:0!important;
+  }
+  body #homeMarketplace #homeWorkerResults .cl-worker-facts,
+  #clServiceWorkers .cl-worker-facts{
+    display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;
     gap:6px 12px!important;margin:0!important;
-    color:#4a6357!important;font-size:13px!important;font-weight:700!important;line-height:1.45!important;
+    color:#4a6357!important;font-size:13px!important;font-weight:700!important;line-height:1.4!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-facts>span,
-  #clServiceWorkers .cl-worker-compact .cl-worker-facts>span{
-    display:inline-flex!important;align-items:center!important;gap:4px!important;
+  body #homeMarketplace #homeWorkerResults .cl-worker-facts>span,
+  #clServiceWorkers .cl-worker-facts>span{
+    display:inline-flex!important;align-items:center!important;gap:4px!important;min-width:0!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-facts svg,
-  #clServiceWorkers .cl-worker-compact .cl-worker-facts svg{
+  body #homeMarketplace #homeWorkerResults .cl-worker-facts svg,
+  #clServiceWorkers .cl-worker-facts svg{
     width:15px!important;height:15px!important;color:#087a45!important;flex:none!important;
   }
-  #homeMarketplace .cl-worker-bottom-row,
+  body #homeMarketplace #homeWorkerResults .cl-worker-bottom-row,
   #clServiceWorkers .cl-worker-bottom-row{
     display:flex!important;align-items:center!important;justify-content:space-between!important;
     gap:10px!important;flex-wrap:wrap!important;
     margin-top:auto!important;padding-top:10px!important;border-top:1px solid #eef3f0!important;
   }
-  #homeMarketplace .cl-worker-bottom-row .cl-worker-price,
+  body #homeMarketplace #homeWorkerResults .cl-worker-bottom-row .cl-worker-price,
   #clServiceWorkers .cl-worker-bottom-row .cl-worker-price{
     font-size:15px!important;color:#086839!important;font-weight:900!important;line-height:1.3!important;
   }
-  #homeMarketplace .cl-worker-compact .cl-worker-profile-button,
-  #clServiceWorkers .cl-worker-compact .cl-worker-profile-button{
+  body #homeMarketplace #homeWorkerResults .cl-worker-profile-button,
+  #clServiceWorkers .cl-worker-profile-button{
+    grid-area:auto!important;grid-row:auto!important;align-self:auto!important;
     display:inline-flex!important;align-items:center!important;justify-content:center!important;
-    width:auto!important;min-height:40px!important;padding:9px 16px!important;
+    width:auto!important;min-height:40px!important;padding:9px 16px!important;margin:0!important;
     border:0!important;border-radius:10px!important;
     background:linear-gradient(115deg,#087d48,#07944f)!important;color:#fff!important;
     font-size:13px!important;font-weight:850!important;white-space:nowrap!important;cursor:pointer!important;
   }
-  #homeMarketplace .cl-worker-join-intro>.cl-worker-join-ico{
+  body #homeMarketplace .cl-worker-join-intro>.cl-worker-join-ico{
     display:flex!important;align-items:center!important;justify-content:center!important;
     width:42px!important;height:42px!important;flex:none!important;
     border-radius:12px!important;background:#d9f5e7!important;color:#08764b!important;
   }
   @media(max-width:767px){
-    #homeMarketplace #homeWorkerResults{
-      grid-template-columns:minmax(0,1fr)!important;
-      max-height:460px!important;
+    body #homeMarketplace section.cl-market-workers{padding:0!important}
+    body #homeMarketplace section.cl-market-workers .cl-find-worker-inner{padding:12px!important}
+    body #homeMarketplace #homeWorkerResults{
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      gap:8px!important;
+      max-height:465px!important;
+      padding:2px 2px 8px!important;
     }
-    #homeMarketplace .cl-worker-privacy{font-size:12px!important;line-height:1.45!important}
+    body #homeMarketplace #homeWorkerResults>article.cl-worker-card.cl-worker-compact{
+      padding:10px!important;border-radius:13px!important;gap:5px!important;overflow:hidden!important;
+    }
+    body #homeMarketplace #homeWorkerResults .cl-worker-top-row{gap:4px!important;align-items:center!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-card-avatar{display:none!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-chips{gap:4px!important;flex-wrap:wrap!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-chips>.cl-worker-chip:first-child{display:none!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-chip,
+    body #homeMarketplace #homeWorkerResults .cl-worker-presence{font-size:10px!important;padding:2px 6px!important;line-height:1.25!important;white-space:nowrap!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-card-info{gap:4px!important;min-width:0!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-name{font-size:13px!important;line-height:1.28!important;max-height:2.6em!important;overflow:hidden!important;overflow-wrap:break-word!important;word-break:break-word!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-skill{gap:4px!important;font-size:11px!important;line-height:1.32!important;overflow:hidden!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-skill svg{width:13px!important;height:13px!important;margin-top:1px!important;flex:none!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-skill>span{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;max-height:2.7em!important;overflow:hidden!important;overflow-wrap:break-word!important;min-width:0!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts{font-size:10.5px!important;line-height:1.28!important;gap:4px!important;flex-wrap:nowrap!important;overflow:hidden!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts>span:first-child{display:none!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts>span:last-child{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts svg{width:12px!important;height:12px!important;flex:none!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-bottom-row{flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding-top:6px!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-bottom-row .cl-worker-price{font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-profile-button{width:100%!important;min-height:32px!important;padding:5px 8px!important;font-size:11.5px!important;border-radius:8px!important}
+    body #homeMarketplace .cl-worker-privacy{font-size:12px!important;line-height:1.45!important}
   }
   </style>
   <section class="cl-market-workers" aria-labelledby="homeWorkersHeading">
