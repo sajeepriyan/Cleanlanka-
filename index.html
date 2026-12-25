@@ -6191,7 +6191,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
 <p class="text-sm text-slate-600 mb-3">Private messages are visible only to the customer and the selected worker.</p>
 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
 <span class="text-xs text-slate-500">New messages refresh automatically.</span>
-<button class="cl-action light" id="customerRefreshConversations" type="button" aria-label="Refresh messages" title="Refresh messages"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
+<button class="cl-action light" id="customerRefreshConversations" type="button" aria-label="Refresh messages" title="Refresh messages"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg><span class="cl-refresh-label">Refresh</span></button>
 </div>
 <div aria-live="polite" class="space-y-2" id="customerConversationList"></div>
 <details class="cl-audio-history" data-cl-call-history-details><summary>Audio call history</summary><div data-cl-call-history="customer">Your audio calls will appear here.</div></details>
@@ -6392,7 +6392,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
 <h3 class="cv-section-title"><span class="cv-dot"></span> Calls &amp; Messages</h3>
 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
 <p class="text-sm text-slate-600">Messages from customers who contacted you through Clean Lanka.</p>
-<button class="cl-action light" id="workerRefreshConversations" type="button" aria-label="Refresh messages" title="Refresh messages"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
+<button class="cl-action light" id="workerRefreshConversations" type="button" aria-label="Refresh messages" title="Refresh messages"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg><span class="cl-refresh-label">Refresh</span></button>
 </div>
 <div aria-live="polite" class="space-y-2" id="workerConversationList"><p class="text-sm text-slate-500">Loading customer messages...</p></div>
 <details class="cl-audio-history" data-cl-call-history-details><summary>Audio call history</summary><div data-cl-call-history="worker">Your audio calls will appear here.</div></details>
@@ -9878,6 +9878,13 @@ document.documentElement.classList.add('notranslate');
   const nav=root.querySelector('.cl-final-tabs');
   const panels=Object.fromEntries(names.map(name=>[name,root.querySelector('[data-cl-final="'+name+'"]')]));
   if(!nav||Object.values(panels).some(page=>!page))return;
+  function scrollTopAll(){
+   try{window.scrollTo({top:0,left:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
+   if(document.documentElement)document.documentElement.scrollTop=0;
+   if(document.body)document.body.scrollTop=0;
+   root.scrollTop=0;
+   root.querySelectorAll('.cl-reference-layout,.cl-reference-main,.customer-shell,.cl-final-panel').forEach(el=>{if(el.scrollTop)el.scrollTop=0;});
+  }
   function show(name){
    active=panels[name]?name:'profile';
    for(const key of names)panels[key].hidden=key!==active;
@@ -9887,7 +9894,9 @@ document.documentElement.classList.add('notranslate');
     b.setAttribute('aria-current',selected?'page':'false');
    });
    root.dataset.activeTab=active;
-   root.scrollTop=0;
+   scrollTopAll();
+   requestAnimationFrame(scrollTopAll);
+   setTimeout(scrollTopAll,50);
   }
   root._clShowTab=show;
   show('profile');
@@ -10023,25 +10032,35 @@ function initialize(){
  return Boolean(pages.profile&&pages.jobs&&pages.messages&&pages.notifications);
 }
 
+function scrollTopAll(){
+ try{window.scrollTo({top:0,left:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
+ if(document.documentElement)document.documentElement.scrollTop=0;
+ if(document.body)document.body.scrollTop=0;
+ root.scrollTop=0;
+ root.querySelectorAll('.cl-reference-layout,.cl-reference-main,.cv-shell,.cl-tab-page').forEach(el=>{if(el.scrollTop)el.scrollTop=0;});
+}
 function show(name){
  if(!initialize())return;
- const selected=name==='availability'?'profile':(pages[name]?name:'profile');
+ const isAvail=name==='availability';
+ const selected=isAvail?'profile':(pages[name]?name:'profile');
  for(const [key,page] of Object.entries(pages)){
   const inactive=key!==selected;
   page.hidden=inactive;page.classList.toggle('cl-tab-hidden',inactive);
   page.style.setProperty('display',inactive?'none':'block','important');
  }
  root.querySelectorAll('.cl-dash-nav [data-cl-go]').forEach(btn=>{
-  const active=names[btn.dataset.clGo]===(name==='availability'?'availability':selected);
+  const active=names[btn.dataset.clGo]===(isAvail?'availability':selected);
   btn.classList.toggle('active',active);
   btn.setAttribute('aria-current',active?'page':'false');
  });
- root.dataset.activeTab=selected;
+ root.dataset.activeTab=isAvail?'availability':selected;
  if(selected==='messages'){
   const chat=root.querySelector('#workerChatPanel');
   if(chat){chat.hidden=false;chat.classList.remove('hidden','cl-tab-hidden');}
  }
- if(name==='availability'){const card=root.querySelector('#workerAvailabilityCard');if(card)card.scrollIntoView({block:'center',behavior:'smooth'});}else window.scrollTo(0,0);
+ scrollTopAll();
+ requestAnimationFrame(scrollTopAll);
+ setTimeout(scrollTopAll,50);
 }
 root._clShowTab=show;
 // Install on window capture, before legacy document click handlers.
@@ -10635,7 +10654,7 @@ document.addEventListener('DOMContentLoaded',function(){
  function onPublicHome(){const b=document.body;return !['login-page-mode','registration-mode','admin-login-mode','worker-dashboard-mode','customer-dashboard-mode','admin-dashboard-mode','password-recovery-mode'].some(c=>b.classList.contains(c));}
  function render(){const role=roleOf(current),ok=!!current&&(role==='customer'||role==='worker'),home=onPublicHome();nameBtn.classList.toggle('hidden',!(ok&&home));nameBtn.style.display=(ok&&home)?'inline-flex':'none';logout.style.display=(ok&&home)?'inline-flex':'none';
    if(ok){const meta=current.user_metadata||{};const nm=String(meta.full_name||current.email?.split('@')[0]||'My Dashboard').trim();nameText.textContent=nm;nameBtn.title=(role==='worker'?'Worker':'Customer')+' Dashboard';
-     let img=nameBtn.querySelector('img.cl-home-user-photo');if(!img){img=document.createElement('img');img.className='cl-home-user-photo';img.alt='Profile photo';nameBtn.prepend(img);}if(profilePhotoUrl){img.src=profilePhotoUrl;img.style.display='block';let fb=nameBtn.querySelector('.cl-home-user-fallback');if(fb)fb.remove();}else{img.removeAttribute('src');img.style.display='none';let fb=nameBtn.querySelector('.cl-home-user-fallback');if(!fb){fb=document.createElement('span');fb.className='cl-home-user-fallback';fb.setAttribute('aria-label','Profile initials');nameBtn.insertBefore(fb,nameText);}fb.textContent=(nm.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'U').toUpperCase();}
+     let img=nameBtn.querySelector('img.cl-home-user-photo');if(!img){img=document.createElement('img');img.className='cl-home-user-photo';img.alt='Profile photo';nameBtn.prepend(img);}if(profilePhotoUrl){img.src=profilePhotoUrl;img.style.display='block';let fb=nameBtn.querySelector('.cl-home-user-fallback');if(fb)fb.remove();}else{img.removeAttribute('src');img.style.display='none';let fb=nameBtn.querySelector('.cl-home-user-fallback');if(!fb){fb=document.createElement('span');fb.className='cl-home-user-fallback';fb.setAttribute('aria-label','Profile initials');const anchor=nameBtn.querySelector('.cl-home-account-info')||(nameText.parentNode===nameBtn?nameText:null);nameBtn.insertBefore(fb,anchor);}fb.textContent=(nm.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'U').toUpperCase();}
    }
    const login=actions.querySelector('.cl-home-login[onclick*="openLoginPage"]');if(login)login.style.display=ok&&home?'none':'';
  }
@@ -10767,7 +10786,7 @@ document.addEventListener('DOMContentLoaded',function(){
  const name=document.getElementById('clHomeAccountNameText');
  const actions=document.querySelector('.cl-home-nav-actions');
  if(!sb||!btn||!name||!actions)return;
- let user=null,avatar='',profileName='',seq=0;
+ let user=null,avatar='',profileName='',profileJob='',profileDistrict='',seq=0;
  const logout=document.getElementById('clHomeLogoutButton');
  const isHome=()=>!['worker-dashboard-mode','customer-dashboard-mode','admin-dashboard-mode','login-page-mode','registration-mode','admin-login-mode','password-recovery-mode'].some(c=>document.body.classList.contains(c));
  const role=()=>String(user?.user_metadata?.account_type||'').toLowerCase();
@@ -10778,20 +10797,68 @@ document.addEventListener('DOMContentLoaded',function(){
   btn.style.display=ok?'inline-flex':'none';
   if(!ok)return;
   const label=profileName||user.user_metadata?.full_name||user.email?.split('@')[0]||'My Dashboard';
+  const r=role();
+  const jobLabel=profileJob||(r==='worker'?(user.user_metadata?.skills||user.user_metadata?.service_category||'Worker'):'Customer');
+  const distLabel=profileDistrict||user.user_metadata?.district||'';
+  let infoWrap=btn.querySelector('.cl-home-account-info');
+  if(!infoWrap){
+   infoWrap=document.createElement('span');
+   infoWrap.className='cl-home-account-info';
+   btn.appendChild(infoWrap);
+  }
+  if(name.parentElement!==infoWrap)infoWrap.prepend(name);
   name.textContent=label;
+  let metaRow=infoWrap.querySelector('.cl-home-account-meta');
+  if(!metaRow){
+   metaRow=document.createElement('span');
+   metaRow.className='cl-home-account-meta';
+   infoWrap.appendChild(metaRow);
+  }
+  metaRow.innerHTML='';
+  if(jobLabel){
+   const jChip=document.createElement('span');
+   jChip.className='cl-home-account-chip job';
+   jChip.textContent='💼 '+jobLabel;
+   metaRow.appendChild(jChip);
+  }
+  if(distLabel){
+   const dChip=document.createElement('span');
+   dChip.className='cl-home-account-chip district';
+   dChip.textContent='📍 '+distLabel;
+   metaRow.appendChild(dChip);
+  }
+  let dashBadge=btn.querySelector('.cl-home-account-go');
+  if(!dashBadge){
+   dashBadge=document.createElement('span');
+   dashBadge.className='cl-home-account-go';
+   dashBadge.textContent='Dashboard →';
+   btn.appendChild(dashBadge);
+  }
   btn.querySelectorAll('img.cl-home-user-photo,.cl-home-user-fallback').forEach(e=>e.remove());
   const oldIcon=btn.querySelector('span[aria-hidden="true"]');if(oldIcon)oldIcon.style.display='none';
   if(avatar && /^https:\/\//i.test(avatar)){
    const img=document.createElement('img');img.className='cl-home-user-photo';img.alt='Profile';img.src=avatar;
-   img.onerror=()=>{img.remove();fallback();};btn.insertBefore(img,name);
+   img.onerror=()=>{img.remove();fallback();};btn.insertBefore(img,infoWrap);
   }else fallback();
-  function fallback(){if(btn.querySelector('.cl-home-user-fallback'))return;const s=document.createElement('span');s.className='cl-home-user-fallback';s.textContent=(label.split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'W').toUpperCase();btn.insertBefore(s,name);}
+  function fallback(){if(btn.querySelector('.cl-home-user-fallback'))return;const s=document.createElement('span');s.className='cl-home-user-fallback';s.textContent=(label.split(/\s+/).slice(0,2).map(x=>x[0]).join('')||'W').toUpperCase();btn.insertBefore(s,infoWrap);}
  }
- async function setUser(u){const my=++seq;user=u;avatar='';profileName='';draw();if(!u)return;
+ async function setUser(u){const my=++seq;user=u;avatar='';profileName='';profileJob='';profileDistrict='';draw();if(!u)return;
   const r=String(u.user_metadata?.account_type||'').toLowerCase();if(r!=='worker'&&r!=='customer')return;
+  profileJob=r==='worker'?String(u.user_metadata?.skills||u.user_metadata?.service_category||'').trim():'Customer';
+  profileDistrict=String(u.user_metadata?.district||'').trim();
   try{const {data,error}=await sb.from(r==='worker'?'worker_profiles':'customer_profiles').select('*').eq('user_id',u.id).maybeSingle();
    if(my!==seq)return;
-   if(!error&&data){profileName=String(data.full_name||data.name||'').trim();avatar=data.avatar_url||data.profile_photo_url||data.profile_image_url||data.photo_url||'';}
+   if(!error&&data){
+    profileName=String(data.full_name||data.name||'').trim();
+    avatar=data.avatar_url||data.profile_photo_url||data.profile_image_url||data.photo_url||'';
+    if(r==='worker'){
+     const sk=String(data.skills||data.service_category||data.primary_skill||data.category||'').trim();
+     if(sk)profileJob=sk;
+    }else{
+     profileJob='Customer';
+    }
+    if(data.district)profileDistrict=String(data.district).trim();
+   }
   }catch(e){console.warn('Profile header:',e);}
   // On the signed-in customer's Home header, read only their own private avatar.
   // This does not make customer photos public and never exposes worker verification files.
@@ -16419,6 +16486,249 @@ body.registration-mode #registration-screen {
   margin: 4px auto 24px !important;
   padding: 18px 16px !important;
   border-radius: 18px !important;
+}
+</style>
+
+<style id="cl-calls-account-polish-20261225">
+/* =========================================================
+   1. CALLS & MESSAGES — HIGH-CONTRAST TEXT & CLEAR REFRESH BUTTON
+   ========================================================= */
+body #workerDashboard #workerChatPanel,
+body #customerDashboard #customerChatPanel {
+  color: #0f172a !important;
+}
+body #workerDashboard #workerChatPanel p,
+body #customerDashboard #customerChatPanel p,
+body #workerDashboard #workerConversationList,
+body #customerDashboard #customerConversationList,
+body #workerDashboard #workerConversationList p,
+body #customerDashboard #customerConversationList p {
+  color: #1e293b !important;
+  opacity: 1 !important;
+}
+body #workerDashboard #workerConversationList > p,
+body #customerDashboard #customerConversationList > p {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  margin: 6px 0 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: #0f172a !important;
+}
+body #workerDashboard #workerChatPanel .cl076-chat-row strong,
+body #customerDashboard #customerChatPanel .cl076-chat-row strong {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+body #workerDashboard #workerChatPanel .cl076-chat-row .cl073-preview,
+body #customerDashboard #customerChatPanel .cl076-chat-row .cl073-preview {
+  color: #334155 !important;
+  font-weight: 500 !important;
+}
+body #workerDashboard #workerChatPanel .cl076-chat-row .cl073-meta,
+body #customerDashboard #customerChatPanel .cl076-chat-row .cl073-meta {
+  color: #475569 !important;
+}
+body #workerDashboard #workerChatPanel > h2,
+body #customerDashboard #customerChatPanel > h2 {
+  padding-right: 112px !important;
+}
+body #workerDashboard #workerChatPanel #workerRefreshConversations,
+body #customerDashboard #customerChatPanel #customerRefreshConversations {
+  position: absolute !important;
+  top: 12px !important;
+  right: 14px !important;
+  width: auto !important;
+  min-width: 94px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+  background: #ecfdf5 !important;
+  border: 1.5px solid #34d399 !important;
+  color: #065f46 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14) !important;
+  cursor: pointer !important;
+}
+body #workerDashboard #workerChatPanel #workerRefreshConversations:hover,
+body #customerDashboard #customerChatPanel #customerRefreshConversations:hover {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+}
+body #workerDashboard #workerChatPanel #workerRefreshConversations svg,
+body #customerDashboard #customerChatPanel #customerRefreshConversations svg {
+  width: 15px !important;
+  height: 15px !important;
+  stroke: #065f46 !important;
+  flex-shrink: 0 !important;
+}
+body #workerDashboard #workerChatPanel #workerRefreshConversations .cl-refresh-label,
+body #customerDashboard #customerChatPanel #customerRefreshConversations .cl-refresh-label {
+  display: inline !important;
+  color: #065f46 !important;
+}
+
+/* =========================================================
+   2. SIGNED-IN HOMEPAGE HEADER — HIDE DUPLICATE LOGIN + RICH ACCOUNT CARD
+   ========================================================= */
+body.cl-auth-home #clPublicHeader .cl-home-nav-actions .cl-home-login[onclick*="openLoginPage"],
+body.cl-auth-home #clPublicHeader .cl-home-nav-actions #clHeaderRegisterBtn {
+  display: none !important;
+}
+body.cl-auth-home #clPublicHeader .cl-home-nav-actions #clHomeLogoutButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 15px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #fecaca !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 11px !important;
+  width: 100% !important;
+  min-height: 54px !important;
+  padding: 8px 12px !important;
+  border-radius: 14px !important;
+  border: 1px solid #bbf7d0 !important;
+  background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName :is(.cl-home-user-photo, .cl-home-user-fallback) {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  flex: 0 0 42px !important;
+  border-radius: 50% !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #065f46 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 2px 6px rgba(6, 95, 70, 0.2) !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountNameText {
+  display: block !important;
+  position: static !important;
+  clip: auto !important;
+  clip-path: none !important;
+  width: auto !important;
+  height: auto !important;
+  font-size: 15.5px !important;
+  font-weight: 850 !important;
+  line-height: 1.2 !important;
+  color: #0f172a !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 750 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-chip.job {
+  background: #dcfce7 !important;
+  color: #065f46 !important;
+  border: 1px solid #86efac !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-chip.district {
+  background: #dbeafe !important;
+  color: #1e40af !important;
+  border: 1px solid #93c5fd !important;
+}
+body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-go {
+  flex: 0 0 auto !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #065f46 !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 460px) {
+  body.cl-auth-home #clPublicHeader #clHomeAccountName .cl-home-account-go {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* =========================================================
+   3. WORKER STATUS TAB — START CLEANLY AT AVAILABILITY TOP
+   ========================================================= */
+body #workerDashboard[data-active-tab="availability"] .cl-tab-page[data-cl-page="profile"] .cv-grid {
+  grid-template-columns: 1fr !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+}
+body #workerDashboard[data-active-tab="availability"] .cl-tab-page[data-cl-page="profile"] .cv-left {
+  display: none !important;
+}
+body #workerDashboard[data-active-tab="availability"] .cl-tab-page[data-cl-page="profile"] main.cv-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body #workerDashboard[data-active-tab="availability"] .cl-tab-page[data-cl-page="profile"] main.cv-card > :not(#workerAvailabilityCard):not(.phone-privacy-card) {
+  display: none !important;
+}
+body #workerDashboard[data-active-tab="availability"] #workerAvailabilityCard {
+  order: 1 !important;
+  margin-top: 0 !important;
+}
+body #workerDashboard[data-active-tab="availability"] .phone-privacy-card {
+  order: 2 !important;
+  margin-top: 0 !important;
 }
 </style>
 
