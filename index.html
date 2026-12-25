@@ -5984,6 +5984,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
 <iframe id="clAdminHomepageFrame" title="Clean Lanka public homepage preview" loading="lazy" src="/" referrerpolicy="same-origin"></iframe>
 <p class="cl-admin-preview-note">The preview reflects the public view. Private customer information remains in the secure Admin sections.</p></section>
   <div id="adminOverview" class="admin-stats">
+   <div id="clAdminDocReminderAlert" class="cl-doc-alert hidden" role="region" aria-label="14-day missing documents reminder"></div>
    <div class="admin-stat"><p class="stat-label">Total Members</p><p id="adminTotalMembers" class="stat-value">—</p></div>
    <div class="admin-stat"><p class="stat-label">Customer Profiles</p><p id="adminCustomerCount" class="stat-value">—</p></div>
    <div class="admin-stat"><p class="stat-label">Worker Profiles</p><p id="adminWorkerCount" class="stat-value">—</p></div>
@@ -6016,7 +6017,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   </section>
   <section id="adminChatsSection" class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 mb-6 hidden" aria-labelledby="adminChatsHeading"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 id="adminChatsHeading" class="text-xl font-black text-slate-900">Customer–Worker Chat History</h2><p class="text-sm text-slate-600">Main Admin only. Read-only access is logged. Inform users of administrative chat access in your privacy notice.</p></div><button id="adminChatsRefresh" type="button" class="rounded-xl bg-blue-700 text-white px-5 py-3 font-bold">Refresh Chats</button></div><input id="adminChatsSearch" type="search" placeholder="Search by customer/worker name, email or user ID" class="w-full border border-slate-300 rounded-xl px-4 py-3 mb-3"><label for="adminChatsTypeFilter" class="block text-sm font-bold text-slate-700 mb-1">Account Type</label><select id="adminChatsTypeFilter" class="w-full sm:w-auto border border-slate-300 rounded-xl px-4 py-3 mb-3 mr-2"><option value="all">All Accounts</option><option value="customer">Customers Only</option><option value="worker">Workers Only</option></select><button id="adminChatsSearchButton" type="button" class="rounded-xl bg-blue-700 text-white px-6 py-3 font-bold mb-3 ml-0 sm:ml-2">🔍 Search</button><p id="adminChatsStatus" role="status" class="text-sm text-slate-600 mb-3">Select Refresh Chats to load conversations.</p><div id="adminChatsList" class="space-y-4"></div></section>
   <section id="adminNotificationsSection" class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 mb-6 hidden" aria-labelledby="adminNotificationsHeading">
-   <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 id="adminNotificationsHeading" class="text-xl font-black text-slate-900">Notifications Centre</h2><p class="text-sm text-slate-500 mt-1">Send a one-off account notification using the recipient's Supabase Auth User ID and review recent notifications. Automatic event alerts require database triggers.</p></div><button id="adminRefreshNotifications" type="button" class="rounded-xl border border-slate-300 px-4 py-3 font-bold">Refresh Notifications</button></div>
+   <div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 id="adminNotificationsHeading" class="text-xl font-black text-slate-900">Notifications Centre</h2><p class="text-sm text-slate-500 mt-1">Review 14-day missing-documents reminders (Email &amp; WhatsApp), send account notifications, and check recent alerts.</p></div><button id="adminRefreshNotifications" type="button" class="rounded-xl border border-slate-300 px-4 py-3 font-bold">Refresh Notifications</button></div>
+   <div id="clAdminDocReminderPanel" class="cl-doc-panel mb-6" aria-live="polite"></div>
    <form id="adminNotificationForm" class="grid sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 mb-5">
     <label class="text-sm font-bold text-slate-700 sm:col-span-2" for="adminNotificationUserId">Recipient Auth User ID (UUID)</label><input id="adminNotificationUserId" required maxlength="36" class="sm:col-span-2 w-full rounded-xl border border-slate-300 px-3 py-3" placeholder="Paste the recipient's Supabase Auth User ID">
     <label class="text-sm font-bold text-slate-700" for="adminNotificationTitle">Notification title</label><input id="adminNotificationTitle" required maxlength="120" class="w-full rounded-xl border border-slate-300 px-3 py-3" placeholder="e.g. Booking update">
@@ -6569,13 +6571,12 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
 
   function workerAvailabilityEligibility(profile) {
     const approved = String(profile?.verification_status || '').toLowerCase() === 'approved';
-    const temporaryApproval = Boolean(profile?.temporary_booking_until) &&
-      Date.parse(profile.temporary_booking_until) > Date.now();
     const clearanceVerified =
       String(profile?.police_clearance_status || '').toLowerCase() === 'verified' ||
-      String(profile?.gn_certificate_status || '').toLowerCase() === 'verified' ||
-      temporaryApproval;
-    return { allowed: approved && clearanceVerified, approved, clearanceVerified };
+      String(profile?.gn_certificate_status || '').toLowerCase() === 'verified';
+    // Approved workers remain active without automatic 14-day unlisting; missing documents
+    // trigger an Admin reminder notification instead of disabling availability.
+    return { allowed: approved, approved, clearanceVerified };
   }
 
   function renderWorkerAvailabilityControl(profile) {
@@ -6598,7 +6599,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     if (!profile) {
       message.textContent = 'Your Worker Profile could not be loaded. Sign in again to manage availability.';
     } else if (!eligibility.allowed && !available) {
-      message.textContent = 'Availability can be turned on after Admin approval and the required verification checks.';
+      message.textContent = 'Availability can be turned on after Admin approval.';
     } else if (available) {
       message.textContent = 'You are marked Available and can apply for eligible open jobs.';
     } else {
@@ -7767,7 +7768,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       ['Availability',w.availability],['Available for work',w.is_available ? 'Yes' : 'No'],
       ['Verification Status',w.verification_status],['Police Clearance Status',w.police_clearance_status],
       ['GN Certificate Status',w.gn_certificate_status],['Clearance Label',w.clearance_label],
-      ['Temporary Booking Until',w.temporary_booking_until ? new Date(w.temporary_booking_until).toLocaleString() : 'No temporary approval'],
+      ['Document Reminder (14 Days)', (w.police_clearance_status === 'verified' || w.gn_certificate_status === 'verified') ? 'Clearance verified' : 'Profile stays active — Admin reminder after 14 days'],
       ['Approved At',w.approved_at ? new Date(w.approved_at).toLocaleString() : null],
       ['Reviewed At',w.reviewed_at ? new Date(w.reviewed_at).toLocaleString() : null],
       ['Phone visible publicly',w.show_phone_publicly ? 'Yes' : 'No'],['Profile Created',w.created_at ? new Date(w.created_at).toLocaleString() : null]
@@ -7821,15 +7822,18 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       docGrid.append(panel);
     });
     adminWorkerDetail.append(docGrid);
+    if (typeof window.clRenderWorkerDetailDocReminder === 'function') {
+      window.clRenderWorkerDetailDocReminder(adminWorkerDetail, w);
+    }
 
-    // Admin decisions: temporary booking approval is 14 days from the Admin action time.
+    // Admin decisions: approved workers stay active without automatic 14-day unlisting.
     const actionTitle = document.createElement('h4');
     actionTitle.className = 'text-lg font-black text-slate-900 mt-6 mb-2';
     actionTitle.textContent = 'Admin Verification & Approval';
     adminWorkerDetail.append(actionTitle);
     const actionNote = document.createElement('p');
     actionNote.className = 'text-sm text-slate-600 mb-3';
-    actionNote.textContent = 'Approve Worker is always available to authorised Admins. If either Police Clearance or GN Certificate is verified, approval uses that verified clearance. Otherwise approval is temporary for 14 days. Reject Worker and Request More Information remain available regardless of clearance verification.';
+    actionNote.textContent = 'Approve Worker keeps the worker profile active without automatic 14-day unlisting. If verification documents are still missing after 14 days, an Admin notification will ask your permission before sending a reminder to their Email and WhatsApp. Reject Worker and Request More Information remain available at any time.';
     adminWorkerDetail.append(actionNote);
     const actionMessage = document.createElement('p');
     actionMessage.className = 'text-sm font-semibold text-slate-700 mb-3';
@@ -7891,13 +7895,12 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
           approved_at:approvedAt.toISOString()
         },'Approve this worker? Their verified clearance will remain recorded.');
       } else {
-        const until = new Date(approvedAt.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString();
-        applyAdminWorkerDecision('Temporary worker approval',{
+        applyAdminWorkerDecision('Worker approval',{
           verification_status:'approved',
-          temporary_booking_until:until,
+          temporary_booking_until:null,
           clearance_label:'Pending Clearance',
           approved_at:approvedAt.toISOString()
-        },'Approve this worker temporarily for 14 days while clearance is pending?');
+        },'Approve this worker now? Their profile will remain active (no 14-day auto-unlisting), and an Admin reminder will appear after 14 days if documents are still missing.');
       }
     });
 
@@ -7935,13 +7938,13 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
         is_available:false,
         temporary_booking_until:null,
         clearance_label:'Clearance Rejected'
-      },'Reject this worker and stop their availability and temporary booking approval?');
+      },'Reject this worker and stop their availability?');
     });
     addAdminDecisionButton('Request More Information','bg-amber-600 hover:bg-amber-700',() => {
       applyAdminWorkerDecision('More information request',{
         verification_status:'more_info_required',
         temporary_booking_until:null
-      },'Set this worker status to More Information Required and end any temporary booking approval?');
+      },'Set this worker status to More Information Required?');
     });
 
     const close = document.createElement('button'); close.type = 'button'; close.className = 'mt-5 rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-700'; close.textContent = 'Close Profile';
@@ -7954,6 +7957,14 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     adminWorkerDetail.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
+  window.clOpenAdminWorkerDetailById = function (workerId) {
+    const target = adminWorkerCache.find(item => String(item.id) === String(workerId));
+    if (!target) return false;
+    document.getElementById('adminDashboard')?._clGoAdminPage?.('workers');
+    showAdminWorkerDetail(target);
+    return true;
+  };
+
   async function loadAdminWorkers() {
     if (!adminWorkerListMessage || !adminHasPermission('workers_view')) return;
     adminWorkerListMessage.textContent = 'Loading worker profiles...';
@@ -7963,6 +7974,9 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       if (error) throw error;
       adminWorkerCache = Array.isArray(data) ? data : [];
       renderAdminWorkerList();
+      if (typeof window.clSyncAdminDocReminders === 'function') {
+        window.clSyncAdminDocReminders(adminWorkerCache);
+      }
       await loadAdminDashboardSummary().catch(error => console.warn('Admin counts could not be refreshed:', error));
     } catch (error) {
       adminWorkerListMessage.textContent = `Could not load worker profiles: ${error.message || 'Check worker view permission.'}`;
@@ -12759,3 +12773,625 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   }
 }
 </style>
+
+<style id="cl-doc-reminder-style-20261225">
+#adminOverview .cl-doc-alert{grid-column:1/-1;border-radius:18px;border:2px solid #f59e0b;background:linear-gradient(135deg,#fffbeb,#fef3c7);padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 22px rgba(180,83,9,.12);font-family:'Plus Jakarta Sans','Noto Sans Tamil','Noto Sans Sinhala',system-ui,sans-serif}
+#adminOverview .cl-doc-alert.hidden{display:none!important}
+#adminOverview .cl-doc-alert-title{font-size:16px;font-weight:900;color:#92400e;margin:0;display:flex;align-items:center;gap:8px}
+#adminOverview .cl-doc-alert-sub{font-size:13px;font-weight:600;color:#78350f;margin:4px 0 0;line-height:1.45}
+#adminOverview .cl-doc-alert-btn{border:0;border-radius:12px;background:#047857;color:#fff;padding:11px 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+#adminOverview .cl-doc-alert-btn:hover{background:#065f46}
+#adminDashboard .admin-nav .cl-doc-nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;line-height:1;vertical-align:middle}
+#adminDashboard .cl-doc-panel{border-radius:18px;border:1.5px solid #cbd5e1;background:#f8fafc;padding:16px;font-family:'Plus Jakarta Sans','Noto Sans Tamil','Noto Sans Sinhala',system-ui,sans-serif}
+#adminDashboard .cl-doc-panel-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+#adminDashboard .cl-doc-panel-head h3{margin:0;font-size:17px;font-weight:900;color:#0f172a}
+#adminDashboard .cl-doc-panel-head p{margin:4px 0 0;font-size:13px;color:#475569;line-height:1.45}
+#adminDashboard .cl-doc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#adminDashboard .cl-doc-tab{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer}
+#adminDashboard .cl-doc-tab.is-active{background:#065f46;border-color:#065f46;color:#fff}
+#adminDashboard .cl-doc-list{display:grid;gap:12px}
+#adminDashboard .cl-doc-card{border-radius:16px;border:1.5px solid #e2e8f0;background:#fff;padding:15px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+#adminDashboard .cl-doc-card.is-overdue{border-color:#f59e0b;background:#fffdf7}
+#adminDashboard .cl-doc-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#adminDashboard .cl-doc-name{font-size:16px;font-weight:900;color:#0f172a;margin:0}
+#adminDashboard .cl-doc-meta{font-size:12px;font-weight:700;color:#475569;margin:3px 0 0}
+#adminDashboard .cl-doc-pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+#adminDashboard .cl-doc-pill.overdue{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+#adminDashboard .cl-doc-pill.upcoming{background:#e0f2fe;color:#075985;border:1px solid #38bdf8}
+#adminDashboard .cl-doc-pill.sent{background:#dcfce7;color:#166534;border:1px solid #22c55e}
+#adminDashboard .cl-doc-contacts{display:flex;flex-wrap:wrap;gap:10px 16px;margin:10px 0;font-size:13px;font-weight:700;color:#1e3a8a}
+#adminDashboard .cl-doc-missing-label{font-size:12px;font-weight:800;color:#991b1b;margin:8px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+#adminDashboard .cl-doc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#adminDashboard .cl-doc-chip{display:inline-flex;align-items:center;border-radius:999px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 10px;font-size:12px;font-weight:800}
+#adminDashboard .cl-doc-ask{border-radius:12px;background:#f0fdf4;border:1px solid #86efac;padding:11px 12px;margin-bottom:10px}
+#adminDashboard .cl-doc-ask-q{margin:0 0 8px;font-size:13px;font-weight:800;color:#064e3b;line-height:1.45}
+#adminDashboard .cl-doc-msg-details{margin-bottom:10px}
+#adminDashboard .cl-doc-msg-details summary{cursor:pointer;font-size:12px;font-weight:800;color:#0f766e;margin-bottom:6px}
+#adminDashboard .cl-doc-textarea{width:100%;min-height:132px;border-radius:10px;border:1px solid #cbd5e1;padding:10px;font-size:12.5px;line-height:1.5;color:#0f172a;background:#fff;font-family:'Plus Jakarta Sans','Noto Sans Tamil','Noto Sans Sinhala',system-ui,sans-serif;resize:vertical}
+#adminDashboard .cl-doc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#adminDashboard .cl-doc-btn{border:0;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+#adminDashboard .cl-doc-btn.send{background:#059669;color:#fff}
+#adminDashboard .cl-doc-btn.send:hover{background:#047857}
+#adminDashboard .cl-doc-btn.email{background:#1d4ed8;color:#fff}
+#adminDashboard .cl-doc-btn.email:hover{background:#1e40af}
+#adminDashboard .cl-doc-btn.later{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+#adminDashboard .cl-doc-btn.later:hover{background:#e2e8f0}
+#adminDashboard .cl-doc-btn.profile{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+#adminDashboard .cl-doc-btn.profile:hover{background:#f8fafc}
+#adminDashboard .cl-doc-status{margin:10px 0 0;font-size:12.5px;font-weight:700;color:#065f46;line-height:1.45}
+#adminDashboard .cl-doc-status:empty{display:none}
+#adminDashboard .cl-doc-followup{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+#adminDashboard .cl-doc-empty{border-radius:12px;background:#fff;border:1px dashed #cbd5e1;padding:14px;font-size:13px;font-weight:700;color:#475569;text-align:center}
+</style>
+
+<script id="cl-doc-reminder-flow-20261225">
+(function () {
+  const STORAGE_KEY = 'cl_admin_doc_reminder_state_v1';
+  const COMPANY_WHATSAPP_DISPLAY = '+94 70 280 5105';
+  const REMINDER_DAYS = 14;
+  const SNOOZE_DAYS = 7;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  let cachedWorkers = [];
+  let activeTab = 'overdue';
+
+  function readState() {
+    try {
+      const raw = window.localStorage?.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeState(state) {
+    try {
+      window.localStorage?.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // Ignore storage quota / private mode failures.
+    }
+  }
+
+  function getWorkerMissingDocuments(worker) {
+    if (!worker || typeof worker !== 'object') return [];
+    const missing = [];
+    if (!worker.selfie_storage_path) {
+      missing.push({
+        key: 'selfie',
+        en: 'Selfie Photo',
+        ta: 'செல்ஃபி புகைப்படம்',
+        si: 'සෙල්ෆි ඡායාරූපය'
+      });
+    }
+    if (!worker.nic_front_storage_path) {
+      missing.push({
+        key: 'nic_front',
+        en: 'NIC Front (PDF)',
+        ta: 'தேசிய அடையாள அட்டை முன்பக்கம் (PDF)',
+        si: 'ජාතික හැඳුනුම්පත ඉදිරිපස (PDF)'
+      });
+    }
+    if (!worker.nic_back_storage_path) {
+      missing.push({
+        key: 'nic_back',
+        en: 'NIC Back (PDF)',
+        ta: 'தேசிய அடையாள அட்டை பின்பக்கம் (PDF)',
+        si: 'ජාතික හැඳුනුම්පත පිටුපස (PDF)'
+      });
+    }
+    const policeVerified = String(worker.police_clearance_status || '').toLowerCase() === 'verified';
+    const gnVerified = String(worker.gn_certificate_status || '').toLowerCase() === 'verified';
+    if (!worker.police_clearance_path && !worker.gn_certificate_path && !policeVerified && !gnVerified) {
+      missing.push({
+        key: 'clearance',
+        en: 'Police Clearance or GN Certificate (PDF)',
+        ta: 'பொலிஸ் நற்சான்றிதழ் அல்லது கிராம சேவகர் சான்றிதழ் (PDF)',
+        si: 'පොලිස් නිෂ්කාශන වාර්තාව හෝ ග්‍රාම නිලධාරී සහතිකය (PDF)'
+      });
+    }
+    return missing;
+  }
+
+  function getWorkerDocReminderMeta(worker, nowMs) {
+    const now = typeof nowMs === 'number' ? nowMs : Date.now();
+    const isApproved = String(worker?.verification_status || '').toLowerCase() === 'approved';
+    const missingDocs = getWorkerMissingDocuments(worker);
+    const anchorRaw = worker?.approved_at || worker?.reviewed_at || worker?.created_at || null;
+    const anchorMs = anchorRaw ? Date.parse(anchorRaw) : NaN;
+    const daysElapsed = Number.isFinite(anchorMs) ? Math.max(0, Math.floor((now - anchorMs) / DAY_MS)) : 0;
+
+    // Also honour legacy 14-day temporary_booking_until timestamps (ignoring 2099 sentinel).
+    const tempMs = worker?.temporary_booking_until ? Date.parse(worker.temporary_booking_until) : NaN;
+    const legacyExpired = Number.isFinite(tempMs) && tempMs < Date.UTC(2090, 0, 1) && tempMs <= now;
+
+    const isOverdue14Days = isApproved && missingDocs.length > 0 && (daysElapsed >= REMINDER_DAYS || legacyExpired);
+    const daysRemaining = Math.max(0, REMINDER_DAYS - daysElapsed);
+    return {
+      isApproved,
+      missingDocs,
+      daysElapsed,
+      daysRemaining,
+      isOverdue14Days
+    };
+  }
+
+  function normalizeSriLankaWhatsApp(phone) {
+    let digits = String(phone || '').replace(/\D+/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('0094')) digits = digits.slice(2);
+    if (digits.length === 10 && digits.startsWith('0')) digits = '94' + digits.slice(1);
+    else if (digits.length === 9 && digits.startsWith('7')) digits = '94' + digits;
+    if (digits.length < 10 || digits.length > 15) return '';
+    return digits;
+  }
+
+  function buildReminderPayload(worker, missingDocs) {
+    const docs = Array.isArray(missingDocs) && missingDocs.length ? missingDocs : getWorkerMissingDocuments(worker);
+    const name = String(worker?.full_name || 'Clean Lanka Worker').trim() || 'Clean Lanka Worker';
+    const enList = docs.map(d => '• ' + d.en).join('\n');
+    const taList = docs.map(d => '• ' + d.ta).join('\n');
+    const siList = docs.map(d => '• ' + d.si).join('\n');
+
+    const message = [
+      `வணக்கம் ${name},`,
+      `உங்கள் Clean Lanka பணியாளர் கணக்கு தொடர்ந்து செயற்பாட்டில் உள்ளது. இருப்பினும், பின்வரும் சரிபார்ப்பு ஆவணங்கள் இன்னும் பதிவேற்றப்படவில்லை:`,
+      taList,
+      `தயவுசெய்து www.cleanlanka.lk இணையதளத்தில் உள்நுழைந்து இந்த ஆவணங்களை விரைவில் பதிவேற்றவும்.`,
+      '',
+      `ආයුබෝවන් ${name},`,
+      `ඔබගේ Clean Lanka සේවක ගිණුම තවදුරටත් සක්‍රීයව පවතී. කෙසේ වෙතත්, පහත සඳහන් තහවුරු කිරීමේ ලේඛන තවමත් උඩුගත කර නොමැත:`,
+      siList,
+      `කරුණාකර www.cleanlanka.lk වෙබ් අඩවියට පිවිස මෙම ලේඛන හැකි ඉක්මනින් උඩුගත කරන්න.`,
+      '',
+      `Hello ${name},`,
+      `Your Clean Lanka worker profile remains active, however the following verification documents have not been uploaded yet:`,
+      enList,
+      `Please sign in at www.cleanlanka.lk and upload these documents as soon as possible.`,
+      `Clean Lanka Team (${COMPANY_WHATSAPP_DISPLAY})`
+    ].join('\n');
+
+    const waDigits = normalizeSriLankaWhatsApp(worker?.Phone || worker?.phone || '');
+    const email = String(worker?.email || '').trim();
+    const subject = 'Clean Lanka — Reminder to upload pending verification documents';
+    const whatsappUrl = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}` : '';
+    const emailUrl = email ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}` : '';
+    const inAppTitle = 'Upload pending verification documents';
+    const inAppMessage = message.slice(0, 1480);
+
+    return {
+      name,
+      waDigits,
+      email,
+      subject,
+      message,
+      whatsappUrl,
+      emailUrl,
+      inAppTitle,
+      inAppMessage
+    };
+  }
+
+  function isSnoozed(stateEntry, nowMs) {
+    if (!stateEntry || !stateEntry.snoozeUntil) return false;
+    const until = Date.parse(stateEntry.snoozeUntil);
+    return Number.isFinite(until) && until > nowMs;
+  }
+
+  function openExternalUrl(url) {
+    if (!url) return false;
+    const a = document.createElement('a');
+    a.href = url;
+    if (!url.startsWith('mailto:')) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  }
+
+  async function sendInAppNotification(worker, title, messageText) {
+    const client = window.supabaseClient;
+    if (!client || !worker?.user_id) {
+      return { ok: false, skipped: true, reason: 'Worker Auth User ID unavailable' };
+    }
+    try {
+      const { error } = await client.from('notifications').insert({
+        user_id: worker.user_id,
+        title: String(title || 'Upload pending verification documents').slice(0, 120),
+        message: String(messageText || '').slice(0, 1500),
+        notification_type: 'account',
+        related_job_id: null
+      });
+      if (error) return { ok: false, skipped: false, reason: error.message || 'Insert failed' };
+      return { ok: true, skipped: false };
+    } catch (err) {
+      return { ok: false, skipped: false, reason: err?.message || 'Insert failed' };
+    }
+  }
+
+  function createReminderCard(worker, meta, options) {
+    const opts = options || {};
+    const state = readState();
+    const entry = state[String(worker.id)] || {};
+    const payload = buildReminderPayload(worker, meta.missingDocs);
+
+    const card = document.createElement('article');
+    card.className = 'cl-doc-card' + (meta.isOverdue14Days ? ' is-overdue' : '');
+
+    const top = document.createElement('div');
+    top.className = 'cl-doc-card-top';
+
+    const titleWrap = document.createElement('div');
+    const nameEl = document.createElement('h4');
+    nameEl.className = 'cl-doc-name';
+    nameEl.textContent = opts.compact
+      ? 'Missing Verification Documents Reminder'
+      : (worker.full_name || 'Unnamed Worker');
+    const metaEl = document.createElement('p');
+    metaEl.className = 'cl-doc-meta';
+    const wid = worker.worker_public_id ? 'WRK-' + worker.worker_public_id : 'Worker';
+    metaEl.textContent = `${wid} · ${worker.district || 'Sri Lanka'} · Approved ${meta.daysElapsed} day(s) ago`;
+    titleWrap.append(nameEl, metaEl);
+
+    const pill = document.createElement('span');
+    if (entry.lastSentAt) {
+      pill.className = 'cl-doc-pill sent';
+      pill.textContent = '✓ Reminded ' + new Date(entry.lastSentAt).toLocaleDateString();
+    } else if (meta.isOverdue14Days) {
+      pill.className = 'cl-doc-pill overdue';
+      pill.textContent = `🔔 ${meta.daysElapsed} Days — Action Needed`;
+    } else {
+      pill.className = 'cl-doc-pill upcoming';
+      pill.textContent = `Day ${meta.daysElapsed} of 14 (${meta.daysRemaining}d left)`;
+    }
+    top.append(titleWrap, pill);
+    card.append(top);
+
+    const contacts = document.createElement('div');
+    contacts.className = 'cl-doc-contacts';
+    const phoneSpan = document.createElement('span');
+    phoneSpan.textContent = 'WhatsApp / Phone: ' + (worker.Phone || 'Not provided');
+    const emailSpan = document.createElement('span');
+    emailSpan.textContent = 'Email: ' + (worker.email || 'Not provided');
+    contacts.append(phoneSpan, emailSpan);
+    card.append(contacts);
+
+    const missingLabel = document.createElement('p');
+    missingLabel.className = 'cl-doc-missing-label';
+    missingLabel.textContent = 'Missing Documents (இன்னும் பதிவேற்றப்படாத ஆவணங்கள்):';
+    const chips = document.createElement('div');
+    chips.className = 'cl-doc-chips';
+    meta.missingDocs.forEach(doc => {
+      const chip = document.createElement('span');
+      chip.className = 'cl-doc-chip';
+      chip.textContent = `${doc.en} — ${doc.ta}`;
+      chips.append(chip);
+    });
+    card.append(missingLabel, chips);
+
+    const askBox = document.createElement('div');
+    askBox.className = 'cl-doc-ask';
+    const askQ = document.createElement('p');
+    askQ.className = 'cl-doc-ask-q';
+    askQ.textContent = `இவர்களுக்கு வாட்ஸ்அப் (${COMPANY_WHATSAPP_DISPLAY}) மற்றும் ஈமெயில் நினைவூட்டல் அனுப்பவா? / Send this reminder to the worker's WhatsApp & Email?`;
+    askBox.append(askQ);
+
+    const details = document.createElement('details');
+    details.className = 'cl-doc-msg-details';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Preview / Edit Message (தமிழ் + සිංහල + English)';
+    const textarea = document.createElement('textarea');
+    textarea.className = 'cl-doc-textarea';
+    textarea.value = payload.message;
+    textarea.setAttribute('aria-label', 'Reminder message text');
+    details.append(summary, textarea);
+    askBox.append(details);
+
+    const actions = document.createElement('div');
+    actions.className = 'cl-doc-actions';
+
+    const status = document.createElement('p');
+    status.className = 'cl-doc-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    const followup = document.createElement('div');
+    followup.className = 'cl-doc-followup';
+
+    const yesSendBtn = document.createElement('button');
+    yesSendBtn.type = 'button';
+    yesSendBtn.className = 'cl-doc-btn send';
+    yesSendBtn.textContent = '✓ Yes, Send (ஓம், அனுப்பு)';
+    yesSendBtn.addEventListener('click', async () => {
+      const customText = textarea.value.trim() || payload.message;
+      const waLink = payload.waDigits ? `https://wa.me/${payload.waDigits}?text=${encodeURIComponent(customText)}` : '';
+      const mailLink = payload.email ? `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(customText)}` : '';
+
+      yesSendBtn.disabled = true;
+      status.textContent = 'Sending Clean Lanka in-app notification and preparing WhatsApp...';
+      followup.replaceChildren();
+
+      const inAppResult = await sendInAppNotification(worker, payload.inAppTitle, customText);
+
+      // Open Company WhatsApp pre-filled message immediately on Admin approval.
+      let waOpened = false;
+      if (waLink) {
+        waOpened = openExternalUrl(waLink);
+      } else if (mailLink) {
+        openExternalUrl(mailLink);
+      }
+
+      const nextState = readState();
+      nextState[String(worker.id)] = {
+        ...(nextState[String(worker.id)] || {}),
+        lastSentAt: new Date().toISOString(),
+        snoozeUntil: null
+      };
+      writeState(nextState);
+
+      const parts = [];
+      if (inAppResult.ok) parts.push('✓ In-app notification sent');
+      if (waOpened) parts.push(`✓ WhatsApp opened for ${worker.Phone} (tap Send from ${COMPANY_WHATSAPP_DISPLAY})`);
+      if (!waLink) parts.push('No valid Sri Lanka WhatsApp number on profile');
+      if (mailLink) parts.push('Click "Send Email Now" below to open the pre-filled email');
+      status.textContent = parts.join(' • ');
+
+      if (mailLink) {
+        const emailNow = document.createElement('a');
+        emailNow.className = 'cl-doc-btn email';
+        emailNow.href = mailLink;
+        emailNow.textContent = '📧 Send Email Now (ஈமெயில் அனுப்பு)';
+        followup.append(emailNow);
+      }
+      if (waLink) {
+        const waAgain = document.createElement('a');
+        waAgain.className = 'cl-doc-btn later';
+        waAgain.href = waLink;
+        waAgain.target = '_blank';
+        waAgain.rel = 'noopener noreferrer';
+        waAgain.textContent = '💬 Open WhatsApp Again';
+        followup.append(waAgain);
+      }
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'cl-doc-btn later';
+      copyBtn.textContent = '📋 Copy Message';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard?.writeText(customText);
+          copyBtn.textContent = '✓ Copied';
+        } catch (_) {
+          copyBtn.textContent = 'Select text in Preview above';
+        }
+      });
+      followup.append(copyBtn);
+
+      pill.className = 'cl-doc-pill sent';
+      pill.textContent = '✓ Reminded Today';
+      yesSendBtn.disabled = false;
+      updateBadgesAndOverview();
+    });
+    actions.append(yesSendBtn);
+
+    if (payload.emailUrl) {
+      const emailBtn = document.createElement('a');
+      emailBtn.className = 'cl-doc-btn email';
+      emailBtn.href = payload.emailUrl;
+      emailBtn.textContent = '📧 Email (ஈமெயில்)';
+      emailBtn.addEventListener('click', () => {
+        const customText = textarea.value.trim() || payload.message;
+        emailBtn.href = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(customText)}`;
+      });
+      actions.append(emailBtn);
+    }
+
+    if (!opts.compact) {
+      const laterBtn = document.createElement('button');
+      laterBtn.type = 'button';
+      laterBtn.className = 'cl-doc-btn later';
+      laterBtn.textContent = '⏰ Later · 7 Days (பிறகு)';
+      laterBtn.addEventListener('click', () => {
+        const nextState = readState();
+        nextState[String(worker.id)] = {
+          ...(nextState[String(worker.id)] || {}),
+          snoozeUntil: new Date(Date.now() + SNOOZE_DAYS * DAY_MS).toISOString()
+        };
+        writeState(nextState);
+        renderAdminReminderPanel();
+        updateBadgesAndOverview();
+      });
+      actions.append(laterBtn);
+
+      const profileBtn = document.createElement('button');
+      profileBtn.type = 'button';
+      profileBtn.className = 'cl-doc-btn profile';
+      profileBtn.textContent = 'View Profile';
+      profileBtn.addEventListener('click', () => {
+        window.clOpenAdminWorkerDetailById?.(worker.id);
+      });
+      actions.append(profileBtn);
+    }
+
+    askBox.append(actions, status, followup);
+    card.append(askBox);
+    return card;
+  }
+
+  function classifyWorkers(workers, nowMs) {
+    const now = typeof nowMs === 'number' ? nowMs : Date.now();
+    const state = readState();
+    const overdueActive = [];
+    const allMissing = [];
+    const snoozedOrSent = [];
+
+    (Array.isArray(workers) ? workers : []).forEach(w => {
+      const meta = getWorkerDocReminderMeta(w, now);
+      if (!meta.isApproved || !meta.missingDocs.length) return;
+      const entry = state[String(w.id)] || {};
+      const snoozed = isSnoozed(entry, now);
+      const sentRecently = Boolean(entry.lastSentAt) && (now - Date.parse(entry.lastSentAt)) < SNOOZE_DAYS * DAY_MS;
+      const item = { worker: w, meta, entry, snoozed, sentRecently };
+      allMissing.push(item);
+      if (meta.isOverdue14Days && !snoozed && !sentRecently) {
+        overdueActive.push(item);
+      }
+      if (snoozed || entry.lastSentAt) {
+        snoozedOrSent.push(item);
+      }
+    });
+
+    overdueActive.sort((a, b) => b.meta.daysElapsed - a.meta.daysElapsed);
+    allMissing.sort((a, b) => b.meta.daysElapsed - a.meta.daysElapsed);
+    return { overdueActive, allMissing, snoozedOrSent };
+  }
+
+  function updateBadgesAndOverview() {
+    const { overdueActive, allMissing } = classifyWorkers(cachedWorkers);
+    const navLink = document.querySelector('#adminDashboard .admin-nav a[href="#adminNotificationsHeading"]');
+    if (navLink) {
+      let badge = navLink.querySelector('.cl-doc-nav-badge');
+      if (overdueActive.length > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'cl-doc-nav-badge';
+          navLink.append(badge);
+        }
+        badge.textContent = String(overdueActive.length);
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    const alertEl = document.getElementById('clAdminDocReminderAlert');
+    if (!alertEl) return;
+    if (!overdueActive.length) {
+      alertEl.classList.add('hidden');
+      alertEl.replaceChildren();
+      return;
+    }
+
+    alertEl.classList.remove('hidden');
+    alertEl.replaceChildren();
+
+    const copy = document.createElement('div');
+    const title = document.createElement('p');
+    title.className = 'cl-doc-alert-title';
+    title.textContent = `🔔 14-Day Missing Documents Reminder (${overdueActive.length} approved worker${overdueActive.length === 1 ? '' : 's'})`;
+    const names = overdueActive.slice(0, 3).map(x => x.worker.full_name || 'Worker').join(', ');
+    const more = overdueActive.length > 3 ? ` +${overdueActive.length - 3} more` : '';
+    const sub = document.createElement('p');
+    sub.className = 'cl-doc-alert-sub';
+    sub.textContent = `Profiles remain active (auto-unlisting removed). Review missing documents for ${names}${more} and confirm before sending WhatsApp & Email reminders.`;
+    copy.append(title, sub);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cl-doc-alert-btn';
+    btn.textContent = 'Review & Ask to Send →';
+    btn.addEventListener('click', () => {
+      const notifLink = document.querySelector('#adminDashboard .admin-nav a[href="#adminNotificationsHeading"]');
+      const canOpenNotifications = notifLink && notifLink.style.display !== 'none' && !notifLink.hidden;
+      if (canOpenNotifications && typeof document.getElementById('adminDashboard')?._clGoAdminPage === 'function') {
+        activeTab = 'overdue';
+        renderAdminReminderPanel();
+        document.getElementById('adminDashboard')._clGoAdminPage('notifications');
+        document.getElementById('clAdminDocReminderPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (overdueActive[0]) {
+        window.clOpenAdminWorkerDetailById?.(overdueActive[0].worker.id);
+      }
+    });
+
+    alertEl.append(copy, btn);
+  }
+
+  function renderAdminReminderPanel() {
+    const host = document.getElementById('clAdminDocReminderPanel');
+    if (!host) return;
+    const { overdueActive, allMissing, snoozedOrSent } = classifyWorkers(cachedWorkers);
+    host.replaceChildren();
+
+    const head = document.createElement('div');
+    head.className = 'cl-doc-panel-head';
+    const headText = document.createElement('div');
+    const h3 = document.createElement('h3');
+    h3.textContent = '🔔 14-Day Missing Documents Reminder (Email & WhatsApp)';
+    const p = document.createElement('p');
+    p.textContent = `Approved worker profiles are no longer auto-unlisted after 14 days. Review each worker's missing documents below and click "Yes, Send (ஓம், அனுப்பு)" to send an in-app notification + open Company WhatsApp (${COMPANY_WHATSAPP_DISPLAY}) & Email.`;
+    headText.append(h3, p);
+    head.append(headText);
+    host.append(head);
+
+    const tabs = document.createElement('div');
+    tabs.className = 'cl-doc-tabs';
+    [
+      ['overdue', `14+ Days Overdue (${overdueActive.length})`],
+      ['all', `All Missing Docs (${allMissing.length})`],
+      ['history', `Reminded / Snoozed (${snoozedOrSent.length})`]
+    ].forEach(([key, label]) => {
+      const tabBtn = document.createElement('button');
+      tabBtn.type = 'button';
+      tabBtn.className = 'cl-doc-tab' + (activeTab === key ? ' is-active' : '');
+      tabBtn.textContent = label;
+      tabBtn.addEventListener('click', () => {
+        activeTab = key;
+        renderAdminReminderPanel();
+      });
+      tabs.append(tabBtn);
+    });
+    host.append(tabs);
+
+    const list = document.createElement('div');
+    list.className = 'cl-doc-list';
+    const rows = activeTab === 'overdue' ? overdueActive : activeTab === 'all' ? allMissing : snoozedOrSent;
+
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'cl-doc-empty';
+      empty.textContent = activeTab === 'overdue'
+        ? (allMissing.length
+            ? `No approved workers are overdue past 14 days right now. (${allMissing.length} approved worker(s) still within their first 14 days — view in "All Missing Docs".)`
+            : 'All approved workers have uploaded their required verification documents.')
+        : activeTab === 'all'
+          ? 'No approved workers have missing verification documents.'
+          : 'No reminded or snoozed workers yet.';
+      list.append(empty);
+    } else {
+      rows.forEach(({ worker, meta }) => {
+        list.append(createReminderCard(worker, meta, { compact: false }));
+      });
+    }
+    host.append(list);
+  }
+
+  window.clRenderWorkerDetailDocReminder = function (container, worker) {
+    if (!container || !worker) return;
+    const meta = getWorkerDocReminderMeta(worker);
+    if (!meta.isApproved || !meta.missingDocs.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'mt-4';
+    wrap.append(createReminderCard(worker, meta, { compact: true }));
+    container.append(wrap);
+  };
+
+  window.clSyncAdminDocReminders = function (workers) {
+    cachedWorkers = Array.isArray(workers) ? workers.slice() : [];
+    updateBadgesAndOverview();
+    renderAdminReminderPanel();
+  };
+
+  window.clDocReminderHelpers = {
+    REMINDER_DAYS,
+    COMPANY_WHATSAPP_DISPLAY,
+    getWorkerMissingDocuments,
+    getWorkerDocReminderMeta,
+    normalizeSriLankaWhatsApp,
+    buildReminderPayload,
+    classifyWorkers
+  };
+})();
+</script>
+
