@@ -14080,7 +14080,7 @@ body #adminDashboard.cl-admin-v3 #clAdminMobileBar {
 /* Responsive Tablet & Mobile Shell (< 1024px) */
 @media (max-width: 1023px) {
   body #adminDashboard.cl-admin-v3 #clAdminMenuToggle {
-    display: inline-flex !important;
+    display: none !important;
   }
   body #adminDashboard.cl-admin-v3 .cl-admin-workspace {
     display: block !important;
@@ -14172,6 +14172,20 @@ body #adminDashboard.cl-admin-v3 #clAdminMobileBar {
   }
 }
 
+body #adminDashboard.cl-admin-v3 #clAdminPageTitle,
+body #adminDashboard.cl-admin-v3 #adminCustomersHeading,
+body #adminDashboard.cl-admin-v3 #adminSubAdminsHeading,
+body #adminDashboard.cl-admin-v3 #adminWorkersHeading,
+body #adminDashboard.cl-admin-v3 #adminBookingsHeading,
+body #adminDashboard.cl-admin-v3 #adminNotificationsHeading,
+body #adminDashboard.cl-admin-v3 #adminChatsHeading,
+body #adminDashboard.cl-admin-v3 #clAdminWorkerReviewsHeading {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
 body #adminDashboard.cl-admin-v3 #clAdminMenuToggle,
 body #adminDashboard.cl-admin-v3 #clAdminMenuToggle span {
   color: #0f172a !important;
@@ -14591,5 +14605,1078 @@ body #adminDashboard.cl-admin-v3 #clAdminDrawerBackdrop.is-open {
   window.clAdminSyncShellState(root.dataset.clAdminPage || 'overview', root.dataset.clAdminPage || 'overview');
 })();
 </script>
+
+<style id="cl-member-dashboards-v3-20261225">
+/* Unified Clean Lanka Design Standard for Worker & Customer Dashboards (v3) */
+body.worker-dashboard-mode #workerDashboard.cl-member-v3,
+body.customer-dashboard-mode #customerDashboard.cl-member-v3 {
+  background: #f4f6f9 !important;
+  color: #0f172a !important;
+  padding: 0 !important;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif !important;
+}
+body #workerDashboard.cl-member-v3 .cl-reference-layout,
+body #customerDashboard.cl-member-v3 .cl-reference-layout {
+  display: block !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-reference-main,
+body #customerDashboard.cl-member-v3 .cl-reference-main {
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-shell,
+body #customerDashboard.cl-member-v3 .customer-shell {
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+/* Shared Crisp Sticky Top Header */
+body #workerDashboard.cl-member-v3 .cv-top,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+  min-height: 62px !important;
+  padding: 10px 20px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  color: #0f172a !important;
+  order: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-worker-brand,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top .cv-brand,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-accountbrand {
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  color: #0f172a !important;
+  line-height: 1.2 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top .cv-brand span,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-accountbrand span {
+  color: #059669 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top .cv-tagline,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-accountbar-sub {
+  margin: 2px 0 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top .cl-account-actions,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-account-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+/* Hide duplicate avatar dropdown menu — primary nav tabs handle all routes cleanly */
+body #workerDashboard.cl-member-v3 .cv-top .cl-account-menu-wrap,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-account-menu-wrap {
+  display: none !important;
+}
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-customer-identity {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 10px 4px 4px !important;
+  border-radius: 999px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-customer-identity img,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-customer-initial {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  border-radius: 50% !important;
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+  object-fit: cover !important;
+}
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-customer-identity-label {
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+  color: #334155 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top .cl-account-actions #clDashboardHomeButton,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-account-actions #clDashboardHomeButton {
+  position: static !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  box-shadow: none !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top .cl-account-actions #clDashboardHomeButton:hover,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-account-actions #clDashboardHomeButton:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top #workerDashboardLogoutButton,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header #customerDashboardLogoutButton {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid #fecdd3 !important;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  box-shadow: none !important;
+}
+body #workerDashboard.cl-member-v3 .cv-top #workerDashboardLogoutButton:hover,
+body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header #customerDashboardLogoutButton:hover {
+  background: #ffe4e6 !important;
+}
+
+/* Shared Clean Desktop Navigation Bar */
+body #workerDashboard.cl-member-v3 .cl-dash-nav,
+body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs {
+  order: 1 !important;
+  position: sticky !important;
+  top: 62px !important;
+  z-index: 45 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 10px 20px !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+  overflow-x: auto !important;
+}
+body #workerDashboard.cl-member-v3 .cl-dash-nav button,
+body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs button {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #475569 !important;
+  font-size: 13.5px !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+body #workerDashboard.cl-member-v3 .cl-dash-nav button:hover,
+body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs button:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+body #workerDashboard.cl-member-v3 .cl-dash-nav button.active,
+body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs button.active {
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  border-color: #a7f3d0 !important;
+  font-weight: 850 !important;
+  box-shadow: none !important;
+}
+body #workerDashboard.cl-member-v3 .cl-dash-nav button svg,
+body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs button svg {
+  width: 17px !important;
+  height: 17px !important;
+  flex: 0 0 17px !important;
+}
+
+/* Shared Main Panel Container */
+body #workerDashboard.cl-member-v3 .cl-tab-page,
+body #customerDashboard.cl-member-v3 .cl-final-panel {
+  order: 2 !important;
+  width: 100% !important;
+  max-width: 1140px !important;
+  margin: 0 auto !important;
+  padding: 20px 20px 48px !important;
+  box-sizing: border-box !important;
+}
+body #workerDashboard.cl-member-v3 .cl-tab-page[hidden],
+body #customerDashboard.cl-member-v3 .cl-final-panel[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   WORKER DASHBOARD — STANDARD CLEAN DESIGN
+   ========================================================= */
+body #workerDashboard.cl-member-v3 .cv-hero,
+body #workerDashboard.cl-member-v3 .cv-bottom {
+  display: none !important;
+}
+body #workerDashboard.cl-member-v3 #workerDashboardMessage {
+  margin: 0 0 16px !important;
+  padding: 11px 15px !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+body #workerDashboard.cl-member-v3 .cv-grid {
+  display: grid !important;
+  grid-template-columns: 360px minmax(0, 1fr) !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+body #workerDashboard.cl-member-v3 .cv-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+body #workerDashboard.cl-member-v3 .cv-section-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+  margin: 0 0 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-dot {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: #059669 !important;
+  flex: 0 0 8px !important;
+}
+
+/* Worker Selfie Photo Block */
+body #workerDashboard.cl-member-v3 #workerSelfiePreview {
+  width: 148px !important;
+  height: 148px !important;
+  margin: 0 auto 14px !important;
+  border-radius: 20px !important;
+  border: 2px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+body #workerDashboard.cl-member-v3 #workerSelfiePreview img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+body #workerDashboard.cl-member-v3 #workerSelfiePreview .cv-avatar-label {
+  position: absolute !important;
+  left: 6px !important;
+  right: 6px !important;
+  bottom: 6px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #fff !important;
+  font-size: 10.5px !important;
+  font-weight: 750 !important;
+  padding: 3px 6px !important;
+  border-radius: 8px !important;
+  text-align: center !important;
+}
+body #workerDashboard.cl-member-v3 .cl-selfie-upload-box {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 14px !important;
+  margin-top: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-selfie-actions {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+body #workerDashboard.cl-member-v3 .cl-selfie-actions label[for="workerSelfieBrowseFile"] {
+  margin: 0 !important;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-align: center !important;
+  cursor: pointer !important;
+}
+body #workerDashboard.cl-member-v3 .cl-selfie-actions #workerSelfieUploadButton {
+  margin: 0 !important;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-file-chosen-note {
+  margin: 8px 0 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #0369a1 !important;
+  word-break: break-all !important;
+}
+body #workerDashboard.cl-member-v3 .cl-file-chosen-note:empty {
+  display: none !important;
+}
+
+/* Worker Verification Documents — Standardized Upload Cards */
+body #workerDashboard.cl-member-v3 .cl-docs-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 18px 0 10px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-docs-head .cv-section-title {
+  margin: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-docs-progress {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  font-size: 11.5px !important;
+  font-weight: 850 !important;
+  white-space: nowrap !important;
+}
+body #workerDashboard.cl-member-v3 .cl-docs-progress.is-done {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 13px !important;
+  padding: 12px 13px !important;
+  text-align: left !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc .symbol {
+  display: none !important;
+}
+body #workerDashboard.cl-member-v3 .cl-doc-row-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+body #workerDashboard.cl-member-v3 .cl-doc-row-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+body #workerDashboard.cl-member-v3 .cl-doc-row-title svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: #059669 !important;
+  flex: 0 0 16px !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc input[type="file"].cl-doc-hidden-input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cl-doc-row-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+body #workerDashboard.cl-member-v3 .cl-doc-pick-btn {
+  min-height: 38px !important;
+  padding: 7px 11px !important;
+  border-radius: 9px !important;
+  border: 1px dashed #94a3b8 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body #workerDashboard.cl-member-v3 .cl-doc-pick-btn:hover {
+  border-color: #059669 !important;
+  color: #065f46 !important;
+  background: #f0fdf4 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc button {
+  margin: 0 !important;
+  min-height: 38px !important;
+  width: auto !important;
+  padding: 7px 14px !important;
+  border-radius: 9px !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc button:hover {
+  background: #047857 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc small[role="status"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  margin: 0 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc small[role="status"].cl-st-ok {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc small[role="status"].cl-st-err {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+body #workerDashboard.cl-member-v3 .cv-doc small[role="status"].cl-st-busy {
+  background: #e0f2fe !important;
+  color: #075985 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-note {
+  margin-top: 14px !important;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+
+/* Worker Detail Cards Grid */
+body #workerDashboard.cl-member-v3 .cv-detail-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+body #workerDashboard.cl-member-v3 .cv-detail {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+body #workerDashboard.cl-member-v3 .cv-detail.wide {
+  grid-column: 1 / -1 !important;
+}
+body #workerDashboard.cl-member-v3 .cv-label {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  color: #64748b !important;
+}
+body #workerDashboard.cl-member-v3 .cv-value {
+  font-size: 14.5px !important;
+  font-weight: 750 !important;
+  color: #0f172a !important;
+  word-break: break-word !important;
+}
+body #workerDashboard.cl-member-v3 .cv-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 850 !important;
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+}
+body #workerDashboard.cl-member-v3 .phone-privacy-card {
+  margin-top: 16px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 16px !important;
+}
+body #workerDashboard.cl-member-v3 #workerProfileEditCard,
+body #workerDashboard.cl-member-v3 #workerAvailabilityCard {
+  margin-top: 16px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 16px !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   CUSTOMER DASHBOARD — STANDARD CLEAN DESIGN
+   ========================================================= */
+/* Hide loud redundant gradient hero & redundant Service Bookings filler */
+body #customerDashboard.cl-member-v3 .cl-final-panel[data-cl-final="profile"] > .rounded-3xl {
+  display: none !important;
+}
+body #customerDashboard.cl-member-v3 #clCustomerAccountAndBookings {
+  max-width: 960px !important;
+  margin: 0 auto !important;
+}
+body #customerDashboard.cl-member-v3 #clCustomerAccountAndBookings > .customer-card:nth-child(2) {
+  display: none !important;
+}
+body #customerDashboard.cl-member-v3 .customer-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  margin-top: 0 !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-panel {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 16px !important;
+  padding: 16px !important;
+  border-radius: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  margin-bottom: 18px !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-frame {
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px !important;
+  max-width: 84px !important;
+  min-height: 84px !important;
+  max-height: 84px !important;
+  flex: 0 0 84px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  border: 3px solid #d1fae5 !important;
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  overflow: hidden !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 30px !important;
+  font-weight: 900 !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-frame img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-controls {
+  flex: 1 1 220px !important;
+  min-width: 0 !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-controls > strong {
+  display: block !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-controls > p {
+  margin: 3px 0 10px !important;
+  font-size: 12px !important;
+  color: #64748b !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-upload {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  margin-right: 8px !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-photo-remove {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 38px !important;
+  padding: 8px 13px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #475569 !important;
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+}
+body #customerDashboard.cl-member-v3 #customerAvatarMessage {
+  margin: 8px 0 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #065f46 !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-contact-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 12px 0 16px !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-contact-grid > div {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-contact-grid > div span {
+  display: block !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  color: #64748b !important;
+  margin-bottom: 3px !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-contact-grid > div strong {
+  font-size: 14.5px !important;
+  font-weight: 750 !important;
+  color: #0f172a !important;
+  word-break: break-word !important;
+}
+body #customerDashboard.cl-member-v3 .cl-customer-contact-grid > .cl-customer-address {
+  grid-column: 1 / -1 !important;
+}
+body #customerDashboard.cl-member-v3 #clCustomerEditDetails {
+  margin-top: 18px !important;
+  border-radius: 14px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  padding: 12px 14px !important;
+}
+body #customerDashboard.cl-member-v3 #clCustomerEditDetails > summary {
+  cursor: pointer !important;
+  font-size: 14px !important;
+  font-weight: 850 !important;
+  color: #065f46 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  list-style: none !important;
+}
+body #customerDashboard.cl-member-v3 #customerProfileForm {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  margin-top: 12px !important;
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE (< 960px): FIXED 5-TAB BOTTOM BAR
+   ========================================================= */
+@media (max-width: 959px) {
+  body #workerDashboard.cl-member-v3 .cv-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  body #workerDashboard.cl-member-v3 .cl-dash-nav,
+  body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs {
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 65 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-bottom: 0 !important;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
+    overflow: hidden !important;
+  }
+  body #workerDashboard.cl-member-v3 nav.cl-dash-nav > button,
+  body #customerDashboard.cl-member-v3 nav.cl-dash-nav.cl-final-tabs > button,
+  body #workerDashboard.cl-member-v3 nav.cl-dash-nav > button:last-child:nth-child(odd),
+  body #customerDashboard.cl-member-v3 nav.cl-dash-nav.cl-final-tabs > button:last-child:nth-child(odd) {
+    grid-column: auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    min-height: 48px !important;
+    padding: 4px 2px !important;
+    font-size: 10.5px !important;
+    border-radius: 10px !important;
+  }
+  body #workerDashboard.cl-member-v3 .cl-dash-nav button svg,
+  body #customerDashboard.cl-member-v3 .cl-dash-nav.cl-final-tabs button svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  body #workerDashboard.cl-member-v3 .cl-tab-page,
+  body #customerDashboard.cl-member-v3 .cl-final-panel {
+    padding: 14px 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body #workerDashboard.cl-member-v3 .cv-top,
+  body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  body #workerDashboard.cl-member-v3 .cv-top .cv-tagline,
+  body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-accountbar-sub,
+  body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-customer-identity-label {
+    display: none !important;
+  }
+  body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-customer-identity {
+    padding: 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+  body #workerDashboard.cl-member-v3 .cv-card,
+  body #customerDashboard.cl-member-v3 .customer-card {
+    padding: 15px !important;
+  }
+  body #workerDashboard.cl-member-v3 .cv-detail-list,
+  body #customerDashboard.cl-member-v3 .cl-customer-contact-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body #workerDashboard.cl-member-v3 .cv-top .cl-account-actions #clDashboardHomeButton,
+  body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header .cl-account-actions #clDashboardHomeButton {
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+  body #workerDashboard.cl-member-v3 .cv-top #workerDashboardLogoutButton,
+  body #customerDashboard.cl-member-v3 .cl-accountbar.cl-final-header #customerDashboardLogoutButton {
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+}
+</style>
+
+<script id="cl-member-dashboards-v3-js-20261225">
+(function () {
+  const ICONS = {
+    profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+    status: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="3"/></svg>',
+    jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
+  };
+
+  function decorateNav(selector, specs) {
+    const nav = document.querySelector(selector);
+    if (!nav) return;
+    specs.forEach(([goKey, iconKey, desktopLabel, mobileLabel]) => {
+      const btn = nav.querySelector(`button[data-cl-go="${goKey}"]`);
+      if (!btn || btn.dataset.clDecorated === '1') return;
+      btn.dataset.clDecorated = '1';
+      btn.innerHTML = (ICONS[iconKey] || '') +
+        `<span class="cl-tab-desk">${desktopLabel}</span><span class="cl-tab-mob">${mobileLabel}</span>`;
+    });
+  }
+
+  // Responsive dual label CSS (desktop full text / mobile short crisp text)
+  const labelStyle = document.createElement('style');
+  labelStyle.textContent = `
+    .cl-member-v3 .cl-tab-mob{display:none}
+    @media(max-width:959px){.cl-member-v3 .cl-tab-desk{display:none}.cl-member-v3 .cl-tab-mob{display:inline}}
+  `;
+  document.head.append(labelStyle);
+
+  // 1. Enhance Worker Dashboard
+  const workerRoot = document.getElementById('workerDashboard');
+  if (workerRoot) {
+    workerRoot.classList.add('cl-member-v3');
+    decorateNav('#workerDashboard .cl-dash-nav', [
+      ['workerProfileEditCard', 'profile', 'My Profile', 'Profile'],
+      ['workerAvailabilityCard', 'status', 'Availability', 'Status'],
+      ['workerJobBoard', 'jobs', 'Find Jobs', 'Jobs'],
+      ['workerChatPanel', 'chat', 'Calls & Messages', 'Chat'],
+      ['workerNotificationsPanel', 'bell', 'Notifications', 'Alerts']
+    ]);
+
+    // Clean Selfie Upload Card
+    const selfieUploadBtn = document.getElementById('workerSelfieUploadButton');
+    const selfieBrowseInput = document.getElementById('workerSelfieBrowseFile');
+    const selfieBrowseLabel = workerRoot.querySelector('label[for="workerSelfieBrowseFile"]');
+    const selfieBox = selfieUploadBtn?.closest('div');
+    if (selfieBox && selfieBrowseLabel) {
+      selfieBox.classList.add('cl-selfie-upload-box');
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'cl-selfie-actions';
+      selfieBrowseLabel.innerHTML = ICONS.camera.replace('<svg ', '<svg width="15" height="15" ') + '<span>Choose Photo</span>';
+      selfieUploadBtn.textContent = 'Upload Selfie';
+      const chosenNote = document.createElement('p');
+      chosenNote.className = 'cl-file-chosen-note';
+      const msgEl = document.getElementById('workerSelfieMessage');
+      actionsRow.append(selfieBrowseLabel, selfieUploadBtn);
+      if (msgEl) {
+        selfieBox.insertBefore(actionsRow, msgEl);
+        selfieBox.insertBefore(chosenNote, msgEl);
+      } else {
+        selfieBox.append(actionsRow, chosenNote);
+      }
+      selfieBrowseInput?.addEventListener('change', () => {
+        const file = selfieBrowseInput.files?.[0];
+        chosenNote.textContent = file ? `Selected: ${file.name} — tap Upload Selfie` : '';
+      });
+    }
+
+    // Standardize 4 Verification Document Upload Cards + Live Progress Pill
+    const docGrid = workerRoot.querySelector('.cv-doc-grid');
+    if (docGrid) {
+      const docsContainer = docGrid.parentElement;
+      const docsHeading = docsContainer?.querySelector('.cv-section-title');
+      let progressPill = null;
+      if (docsHeading && !docsContainer.querySelector('.cl-docs-head')) {
+        const headWrap = document.createElement('div');
+        headWrap.className = 'cl-docs-head';
+        progressPill = document.createElement('span');
+        progressPill.className = 'cl-docs-progress';
+        progressPill.id = 'clWorkerDocsProgress';
+        progressPill.textContent = '0 / 4 Uploaded';
+        docsHeading.parentElement.insertBefore(headWrap, docsHeading);
+        headWrap.append(docsHeading, progressPill);
+      }
+
+      const statusIds = ['workerNicFrontStatus', 'workerNicBackStatus', 'workerPoliceStatus', 'workerGnStatus'];
+      const docConfigs = [
+        ['workerNicFrontInput', 'workerNicFrontUpload', 'workerNicFrontStatus', 'NIC Front (PDF)'],
+        ['workerNicBackInput', 'workerNicBackUpload', 'workerNicBackStatus', 'NIC Back (PDF)'],
+        ['workerPoliceInput', 'workerPoliceUpload', 'workerPoliceStatus', 'Police Clearance (PDF)'],
+        ['workerGnInput', 'workerGnUpload', 'workerGnStatus', 'Grama Niladhari (PDF)']
+      ];
+
+      docConfigs.forEach(([inputId, btnId, statusId, niceTitle]) => {
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        const status = document.getElementById(statusId);
+        const card = input?.closest('.cv-doc');
+        if (!card || card.dataset.clDocUpgraded === '1') return;
+        card.dataset.clDocUpgraded = '1';
+
+        const origStrong = card.querySelector('strong');
+        if (origStrong) origStrong.remove();
+
+        const topRow = document.createElement('div');
+        topRow.className = 'cl-doc-row-top';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'cl-doc-row-title';
+        titleEl.innerHTML = ICONS.doc + `<span>${niceTitle}</span>`;
+        topRow.append(titleEl, status);
+
+        input.classList.add('cl-doc-hidden-input');
+        const pickLabel = document.createElement('label');
+        pickLabel.className = 'cl-doc-pick-btn';
+        pickLabel.setAttribute('for', inputId);
+        pickLabel.innerHTML = ICONS.upload.replace('<svg ', '<svg width="14" height="14" ') + '<span>Choose PDF file</span>';
+
+        input.addEventListener('change', () => {
+          const f = input.files?.[0];
+          const labelSpan = pickLabel.querySelector('span');
+          if (labelSpan) labelSpan.textContent = f ? f.name : 'Choose PDF file';
+        });
+
+        btn.textContent = 'Upload';
+        const controls = document.createElement('div');
+        controls.className = 'cl-doc-row-controls';
+        controls.append(pickLabel, btn);
+
+        card.prepend(topRow);
+        card.append(controls);
+      });
+
+      function syncDocStatuses() {
+        let uploadedCount = 0;
+        statusIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const txt = (el.textContent || '').trim().toLowerCase();
+          el.classList.remove('cl-st-ok', 'cl-st-err', 'cl-st-busy');
+          if (txt.includes('uploaded') && !txt.includes('not uploaded')) {
+            el.classList.add('cl-st-ok');
+            uploadedCount += 1;
+          } else if (txt.includes('success') || txt.includes('verified')) {
+            el.classList.add('cl-st-ok');
+            uploadedCount += 1;
+          } else if (txt.includes('uploading') || txt.includes('saving')) {
+            el.classList.add('cl-st-busy');
+          } else if (txt.includes('fail') || txt.includes('error') || txt.includes('invalid') || txt.includes('pdf')) {
+            el.classList.add('cl-st-err');
+          }
+        });
+        if (progressPill) {
+          progressPill.textContent = `${uploadedCount} / 4 Uploaded`;
+          progressPill.classList.toggle('is-done', uploadedCount === 4);
+        }
+      }
+
+      const docObs = new MutationObserver(syncDocStatuses);
+      statusIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) docObs.observe(el, { childList: true, characterData: true, subtree: true });
+      });
+      syncDocStatuses();
+    }
+  }
+
+  // 2. Enhance Customer Dashboard
+  const customerRoot = document.getElementById('customerDashboard');
+  if (customerRoot) {
+    customerRoot.classList.add('cl-member-v3');
+    decorateNav('#customerDashboard .cl-dash-nav', [
+      ['customerMarketplace', 'search', 'Find Professionals', 'Find'],
+      ['customerJobBoard', 'jobs', 'My Job Posts', 'Jobs'],
+      ['customerChatPanel', 'chat', 'Calls & Messages', 'Chat'],
+      ['customerNotificationsPanel', 'bell', 'Notifications', 'Alerts'],
+      ['customerProfileForm', 'profile', 'My Profile', 'Profile']
+    ]);
+
+    const custBrowseLabel = customerRoot.querySelector('label[for="customerAvatarBrowseFile"]');
+    if (custBrowseLabel) {
+      custBrowseLabel.innerHTML = ICONS.camera.replace('<svg ', '<svg width="15" height="15" ') + '<span>Choose Photo</span>';
+    }
+    const custEditSummary = customerRoot.querySelector('#clCustomerEditDetails > summary');
+    if (custEditSummary) {
+      custEditSummary.innerHTML = ICONS.edit.replace('<svg ', '<svg width="16" height="16" ') + '<span>Edit My Profile</span>';
+    }
+  }
+
+  // Keep shared Home button compact inside Worker & Customer headers so brand never truncates on mobile.
+  function syncCompactHomeButton() {
+    const homeBtn = document.getElementById('clDashboardHomeButton');
+    if (!homeBtn) return;
+    if (homeBtn.closest('#workerDashboard, #customerDashboard')) {
+      const txt = (homeBtn.textContent || '').trim();
+      if (txt.includes('Back to First Page')) {
+        homeBtn.textContent = '← Home';
+      }
+    }
+  }
+  const bodyObs = new MutationObserver(syncCompactHomeButton);
+  bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  document.querySelectorAll('#workerDashboard .cl-account-actions, #customerDashboard .cl-account-actions').forEach(el => {
+    bodyObs.observe(el, { childList: true });
+  });
+  syncCompactHomeButton();
+  setTimeout(syncCompactHomeButton, 250);
+})();
+</script>
+
 
 
