@@ -3873,7 +3873,7 @@ body.cl-auth-home .cl-home-nav-actions .cl-home-login[onclick*="openLoginPage"]{
 
 <link rel="stylesheet" href="/assets/character-motion.css?v=20261120-layerfix">
 <script defer src="/assets/character-motion.js?v=20261110"></script>
-<link rel="stylesheet" href="assets/mobile-job-grid.css?v=20261113-2x2">
+<link rel="stylesheet" href="assets/mobile-job-grid.css?v=20261225-clear-workers">
 
 <style id="cl-job-card-natural-height-20261116">
 /* Cards use their content height even when an adjacent panel is taller. */
@@ -5422,25 +5422,169 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     <a href="#register" class="cl-market-register cl080-register" onclick="openRegistration('choose');return false;"><span class="material-symbols-outlined" aria-hidden="true">person_add</span><span><strong>Register Now</strong><small>Customer / Worker</small></span></a>
    </aside>
   </div>
+  <style id="cl-clear-worker-cards-20261225">
+  #homeMarketplace .cl-market-workers,
+  #homeWorkerProfileModal{
+    font-family:'Plus Jakarta Sans','Noto Sans Tamil','Noto Sans Sinhala',system-ui,-apple-system,sans-serif!important;
+  }
+  #homeMarketplace .cl-market-workers .cl-find-worker-mark{
+    width:36px!important;height:36px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#d3fbe7!important;flex:none!important;
+  }
+  #homeMarketplace .cl-market-workers .cl-worker-ico{
+    width:18px!important;height:18px!important;color:#069950!important;flex:none!important;display:inline-block!important;
+  }
+  #homeMarketplace .cl-worker-meta-bar{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;
+    margin:6px 0 11px!important;
+  }
+  #homeMarketplace .cl-worker-meta-bar #homeWorkerMessage{
+    margin:0!important;font-size:13px!important;color:#476253!important;font-weight:700!important;line-height:1.45!important;
+  }
+  #homeMarketplace .cl-worker-scroll-hint{
+    display:inline-flex!important;align-items:center!important;gap:4px!important;
+    font-size:11.5px!important;color:#5b7367!important;font-weight:700!important;
+  }
+  #homeMarketplace #homeWorkerResults{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:12px!important;align-items:stretch!important;align-content:start!important;
+    grid-auto-rows:auto!important;max-height:540px!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-gutter:stable!important;
+    padding:2px 4px 8px 2px!important;
+  }
+  #homeMarketplace #homeWorkerResults>article.cl-worker-compact,
+  #clServiceWorkers>article.cl-worker-compact{
+    display:flex!important;flex-direction:column!important;gap:9px!important;
+    height:auto!important;min-height:0!important;max-height:none!important;min-width:0!important;
+    padding:15px!important;background:#fff!important;
+    border:1px solid #dfe9e3!important;border-radius:16px!important;
+    box-shadow:0 3px 9px #163a280a!important;overflow:visible!important;
+    transition:border-color .15s ease,box-shadow .15s ease!important;
+  }
+  #homeMarketplace #homeWorkerResults>article.cl-worker-compact:hover,
+  #clServiceWorkers>article.cl-worker-compact:hover{
+    border-color:#9cd8b8!important;box-shadow:0 6px 16px #123e2a14!important;
+  }
+  #homeMarketplace .cl-worker-top-row,
+  #clServiceWorkers .cl-worker-top-row{
+    display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-card-avatar,
+  #clServiceWorkers .cl-worker-compact .cl-worker-card-avatar{
+    width:40px!important;height:40px!important;flex:none!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    border-radius:50%!important;background:#e4faee!important;border:1px solid #bce8cf!important;color:#087b48!important;
+  }
+  #homeMarketplace .cl-worker-chips,
+  #clServiceWorkers .cl-worker-chips{
+    display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important;min-width:0!important;
+  }
+  #homeMarketplace .cl-worker-chip,
+  #clServiceWorkers .cl-worker-chip{
+    display:inline-flex!important;align-items:center!important;border-radius:999px!important;
+    padding:3px 9px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.35!important;
+    background:#e8f8ee!important;color:#14683c!important;
+  }
+  #homeMarketplace .cl-worker-presence,
+  #clServiceWorkers .cl-worker-presence{
+    display:inline-flex!important;align-items:center!important;border-radius:999px!important;
+    padding:3px 9px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.35!important;
+    background:#f1f5f9!important;color:#475569!important;
+  }
+  #homeMarketplace .cl-worker-presence.text-emerald-700,
+  #clServiceWorkers .cl-worker-presence.text-emerald-700{
+    background:#dcfce7!important;color:#047857!important;
+  }
+  #homeMarketplace .cl-worker-presence::after,
+  #clServiceWorkers .cl-worker-presence::after{content:none!important;display:none!important}
+  #homeMarketplace .cl-worker-compact .cl-worker-card-info,
+  #clServiceWorkers .cl-worker-compact .cl-worker-card-info{
+    display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-name,
+  #clServiceWorkers .cl-worker-compact .cl-worker-name{
+    font-size:16px!important;font-weight:900!important;line-height:1.35!important;
+    color:#132239!important;margin:0!important;
+    white-space:normal!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-skill,
+  #clServiceWorkers .cl-worker-compact .cl-worker-skill{
+    display:flex!important;align-items:flex-start!important;gap:6px!important;
+    font-size:13.5px!important;font-weight:700!important;line-height:1.5!important;
+    color:#2e4a3d!important;margin:0!important;
+    white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-skill svg,
+  #clServiceWorkers .cl-worker-compact .cl-worker-skill svg{
+    width:15px!important;height:15px!important;color:#087a45!important;flex:none!important;margin-top:3px!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-facts,
+  #clServiceWorkers .cl-worker-compact .cl-worker-facts{
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    gap:6px 12px!important;margin:0!important;
+    color:#4a6357!important;font-size:13px!important;font-weight:700!important;line-height:1.45!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-facts>span,
+  #clServiceWorkers .cl-worker-compact .cl-worker-facts>span{
+    display:inline-flex!important;align-items:center!important;gap:4px!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-facts svg,
+  #clServiceWorkers .cl-worker-compact .cl-worker-facts svg{
+    width:15px!important;height:15px!important;color:#087a45!important;flex:none!important;
+  }
+  #homeMarketplace .cl-worker-bottom-row,
+  #clServiceWorkers .cl-worker-bottom-row{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:10px!important;flex-wrap:wrap!important;
+    margin-top:auto!important;padding-top:10px!important;border-top:1px solid #eef3f0!important;
+  }
+  #homeMarketplace .cl-worker-bottom-row .cl-worker-price,
+  #clServiceWorkers .cl-worker-bottom-row .cl-worker-price{
+    font-size:15px!important;color:#086839!important;font-weight:900!important;line-height:1.3!important;
+  }
+  #homeMarketplace .cl-worker-compact .cl-worker-profile-button,
+  #clServiceWorkers .cl-worker-compact .cl-worker-profile-button{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:auto!important;min-height:40px!important;padding:9px 16px!important;
+    border:0!important;border-radius:10px!important;
+    background:linear-gradient(115deg,#087d48,#07944f)!important;color:#fff!important;
+    font-size:13px!important;font-weight:850!important;white-space:nowrap!important;cursor:pointer!important;
+  }
+  #homeMarketplace .cl-worker-join-intro>.cl-worker-join-ico{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:42px!important;height:42px!important;flex:none!important;
+    border-radius:12px!important;background:#d9f5e7!important;color:#08764b!important;
+  }
+  @media(max-width:767px){
+    #homeMarketplace #homeWorkerResults{
+      grid-template-columns:minmax(0,1fr)!important;
+      max-height:460px!important;
+    }
+    #homeMarketplace .cl-worker-privacy{font-size:12px!important;line-height:1.45!important}
+  }
+  </style>
   <section class="cl-market-workers" aria-labelledby="homeWorkersHeading">
     <div class="cl-find-worker-banner">
-      <div class="cl-find-worker-brand"><span class="cl-find-worker-mark material-symbols-outlined" aria-hidden="true">groups</span>
+      <div class="cl-find-worker-brand"><span class="cl-find-worker-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
       <div><h2 id="homeWorkersHeading">Find Workers</h2><p>Find the right service professional in your district.</p></div></div>
-      <span class="cl-find-worker-banner-note"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span> Admin-reviewed listings</span>
+      <span class="cl-find-worker-banner-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg> Admin-reviewed listings</span>
     </div>
     <div class="cl-find-worker-inner">
       <div class="cl-find-worker-fields" role="search" aria-label="Search approved workers">
-        <label class="cl-worker-query-field"><span class="material-symbols-outlined" aria-hidden="true">search</span><span class="sr-only">Search workers by skill or service</span>
+        <label class="cl-worker-query-field"><svg class="cl-worker-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr-only">Search workers by skill or service</span>
         <input id="homeWorkerSearchText" type="search" autocomplete="off" placeholder="Search by skill, service or name" aria-label="Search by skill, service or worker name"></label>
-        <label class="cl-worker-district-field"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span class="sr-only">Filter workers by district</span>
+        <label class="cl-worker-district-field"><svg class="cl-worker-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span class="sr-only">Filter workers by district</span>
         <select id="homeWorkerSearchDistrict" class="w-full rounded-xl border border-slate-200 p-3" aria-label="Filter workers by district"><option value="">All districts</option><option>Ampara</option><option>Anuradhapura</option><option>Badulla</option><option>Batticaloa</option><option>Colombo</option><option>Galle</option><option>Gampaha</option><option>Hambantota</option><option>Jaffna</option><option>Kalutara</option><option>Kandy</option><option>Kegalle</option><option>Kilinochchi</option><option>Kurunegala</option><option>Mannar</option><option>Matale</option><option>Matara</option><option>Monaragala</option><option>Mullaitivu</option><option>Nuwara Eliya</option><option>Polonnaruwa</option><option>Puttalam</option><option>Ratnapura</option><option>Trincomalee</option><option>Vavuniya</option></select></label>
-        <button id="homeWorkerSearchButton" type="button" class="cl-find-worker-submit"><span class="material-symbols-outlined" aria-hidden="true">search</span> Search Workers</button>
+        <button id="homeWorkerSearchButton" type="button" class="cl-find-worker-submit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Search Workers</button>
       </div>
-      <p class="cl-worker-privacy"><span class="material-symbols-outlined" aria-hidden="true">shield</span> Approved listings only · Private phone numbers stay hidden</p>
-      <p id="homeWorkerMessage" class="cl-worker-count" role="status" aria-live="polite">Loading approved workers...</p>
+      <p class="cl-worker-privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#087846" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg> Approved listings only · Private phone numbers stay hidden</p>
+      <div class="cl-worker-meta-bar">
+        <p id="homeWorkerMessage" class="cl-worker-count" role="status" aria-live="polite">Loading approved workers...</p>
+        <span class="cl-worker-scroll-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg> Scroll inside to browse all workers</span>
+      </div>
       <div id="homeWorkerResults" class="cl-compact-workers" aria-label="Approved worker profiles"></div>
       <div class="cl-find-worker-join">
-        <div class="cl-worker-join-intro"><span class="material-symbols-outlined" aria-hidden="true">engineering</span><div><strong>Offer your skills?</strong><small>Reach customers across Sri Lanka</small></div></div>
+        <div class="cl-worker-join-intro"><span class="cl-worker-join-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2Z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg></span><div><strong>Offer your skills?</strong><small>Reach customers across Sri Lanka</small></div></div>
         <a href="#worker-register" onclick="openRegistration('worker');return false;" class="cl-worker-join-cta">Join as a Worker <span aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -8940,6 +9084,10 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       const msg=$('homeWorkerMessage');if(msg)msg.textContent='0 approved worker profile(s) match this search.';
       return;
     }
+    const workerAvatarSvg='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';
+    const skillSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>';
+    const locSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>';
+    const expSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>';
     host.innerHTML=rows.map(w=>{
       const name=esc(w.full_name||'Service Professional');
       const skills=esc(Array.isArray(w.skills)?w.skills.join(', '):(w.skills||'Home Services'));
@@ -8948,14 +9096,25 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       const price=esc(money(w.service_price_lkr));
       const id=esc(w.worker_id);
       const online=onlineWorkerIds.has(String(w.worker_id));
+      const presenceCls='cl-worker-presence '+(online?'text-xs font-bold text-emerald-700':'text-xs font-bold text-slate-500');
       return '<article class="cl-worker-card cl-worker-compact">'+
-        '<div class="cl-worker-card-avatar" aria-hidden="true"><span class="material-symbols-outlined">engineering</span></div>'+
-        '<div class="cl-worker-card-info"><h3 class="cl-worker-name" title="'+name+'">'+name+'</h3>'+
-        '<p class="cl-worker-skill" title="'+skills+'">'+skills+'</p>'+
-        '<p class="cl-worker-facts"><span><span class="material-symbols-outlined" aria-hidden="true">location_on</span>'+district+'</span>'+
-        '<span><span class="material-symbols-outlined" aria-hidden="true">work_history</span>'+years+'</span></p>'+
-        '<div class="cl-worker-meta"><strong>'+price+'</strong><span data-home-worker-online="'+id+'" class="cl-worker-presence">'+(online?'● Online':'● Offline')+'</span></div></div>'+
-        '<button type="button" class="cl-action cl-worker-profile-button" data-home-worker-profile="'+id+'" aria-label="View '+name+' profile">View Profile</button>'+
+        '<div class="cl-worker-top-row">'+
+          '<div class="cl-worker-card-avatar" aria-hidden="true">'+workerAvatarSvg+'</div>'+
+          '<div class="cl-worker-chips">'+
+            '<span class="cl-worker-chip">Approved</span>'+
+            '<span class="cl-worker-chip">'+district+'</span>'+
+            '<span data-home-worker-online="'+id+'" class="'+presenceCls+'">'+(online?'● Online':'● Offline')+'</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="cl-worker-card-info">'+
+          '<h3 class="cl-worker-name" title="'+name+'">'+name+'</h3>'+
+          '<p class="cl-worker-skill" title="'+skills+'">'+skillSvg+'<span>'+skills+'</span></p>'+
+          '<p class="cl-worker-facts"><span>'+locSvg+district+'</span><span>'+expSvg+years+'</span></p>'+
+        '</div>'+
+        '<div class="cl-worker-bottom-row">'+
+          '<strong class="cl-worker-price">'+price+'</strong>'+
+          '<button type="button" class="cl-action cl-worker-profile-button" data-home-worker-profile="'+id+'" aria-label="View '+name+' profile">View Profile</button>'+
+        '</div>'+
       '</article>';
     }).join('');
     const msg=$('homeWorkerMessage');if(msg)msg.textContent=rows.length+' approved worker profile(s) match this search.';
