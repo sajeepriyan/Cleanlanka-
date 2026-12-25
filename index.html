@@ -7947,20 +7947,30 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       },'Set this worker status to More Information Required?');
     });
 
-    const close = document.createElement('button'); close.type = 'button'; close.className = 'mt-5 rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-700'; close.textContent = 'Close Profile';
-    close.addEventListener('click', () => adminWorkerDetail.classList.add('hidden'));
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'mt-5 rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-700'; close.textContent = '← Back to Workers';
+    close.addEventListener('click', () => {
+      adminWorkerDetail.classList.add('hidden');
+      const dash = document.getElementById('adminDashboard');
+      if (dash?.dataset?.clAdminPage === 'workerprofile' && typeof dash._clGoAdminPage === 'function') {
+        dash._clGoAdminPage('workers');
+      }
+    });
     const accountRemoval=adminFullAccountDeletePanel('worker',w);
     if(accountRemoval)adminWorkerDetail.append(accountRemoval);
     adminWorkerDetail.append(close);
     const workerEditor=adminProfileEditPanel('worker_profiles',w,[['full_name','Full name'],['district','District'],['address','Address']],'workers_edit',renderAdminWorkerList);
     if(workerEditor)adminWorkerDetail.insertBefore(workerEditor,close);
-    adminWorkerDetail.scrollIntoView({behavior:'smooth',block:'start'});
+    const dash=document.getElementById('adminDashboard');
+    if(typeof dash?._clGoAdminPage==='function'){
+      dash._clGoAdminPage('workerprofile');
+    } else {
+      adminWorkerDetail.scrollIntoView({behavior:'smooth',block:'start'});
+    }
   }
 
   window.clOpenAdminWorkerDetailById = function (workerId) {
     const target = adminWorkerCache.find(item => String(item.id) === String(workerId));
     if (!target) return false;
-    document.getElementById('adminDashboard')?._clGoAdminPage?.('workers');
     showAdminWorkerDetail(target);
     return true;
   };
@@ -10927,20 +10937,29 @@ document.addEventListener('DOMContentLoaded',function(){
  const root=document.getElementById('adminDashboard');if(!root)return;
  const nav=root.querySelector('.admin-nav');if(!nav)return;
  const pages={officialjobs:document.getElementById('adminOfficialJobsMount'),officialchats:document.getElementById('clOfficialJobChats'),chats:document.getElementById('adminChatsSection'),overview:document.getElementById('adminOverview'),workers:document.getElementById('adminWorkersHeading')?.closest('section'),customers:document.getElementById('adminCustomersSection'),bookings:document.getElementById('adminBookingsSection'),notifications:document.getElementById('adminNotificationsSection'),subadmins:document.getElementById('adminSubAdminsSection'),website:document.getElementById('clAdminPublicPreview')};
- const labels={officialjobs:'Official Job Posting',members:'All Members',access:'Admin Access',officialchats:'Official Job Messages',chats:'All Customer–Worker Chats',overview:'Overview',workers:'Worker Management',customers:'Customer Management',bookings:'Booking Management',notifications:'Notifications',subadmins:'Sub Admin Permissions',website:'Website Preview',customerprofile:'Customer Profile'};
+ const labels={officialjobs:'Official Job Posting',members:'All Members',access:'Admin Access',officialchats:'Official Job Messages',chats:'All Customer–Worker Chats',overview:'Overview',workers:'Worker Management',workerprofile:'Worker Profile',customers:'Customer Management',bookings:'Booking Management',notifications:'Notifications Centre',subadmins:'Sub Admin Permissions',website:'Website Preview',customerprofile:'Customer Profile',reviews:'Worker Reviews Moderation'};
+ const breadcrumbs={overview:'Dashboard · Overview',workers:'People & Verification / Workers',workerprofile:'People & Verification / Workers / Profile Details',customers:'People & Verification / Customers',customerprofile:'People & Verification / Customers / Profile Details',reviews:'People & Verification / Worker Reviews',bookings:'Jobs & Bookings / Bookings',officialjobs:'Jobs & Bookings / Official Job Posting',notifications:'Messages & System / Notifications',officialchats:'Messages & System / Official Job Messages',chats:'Messages & System / All Chats',subadmins:'Messages & System / Sub Admins',website:'Messages & System / Website Preview',members:'People & Verification / All Members'};
  const sections=Object.values(pages).filter(Boolean);sections.forEach(el=>el.dataset.clAdminPage='true');
  // Keep the page heading inside the main content, not in separate grid columns.
+ const headingGroup=document.createElement('div');headingGroup.id='clAdminPageHeadingGroup';
+ const crumb=document.createElement('p');crumb.id='clAdminPageBreadcrumb';
  const title=document.createElement('h2');title.id='clAdminPageTitle';
+ headingGroup.append(crumb,title);
  const back=document.createElement('button');back.type='button';back.id='clAdminPageBack';
- const pageHeader=document.createElement('div');pageHeader.id='clAdminPageHeader';pageHeader.append(title,back);
+ const pageHeader=document.createElement('div');pageHeader.id='clAdminPageHeader';pageHeader.append(headingGroup,back);
  const main=root.querySelector('.cl-admin-main');if(!main)return;main.prepend(pageHeader);
  const customerPage=document.createElement('section');customerPage.id='clAdminCustomerPage';customerPage.dataset.clAdminPage='true';pageHeader.after(customerPage);
+ const workerPage=document.createElement('section');workerPage.id='clAdminWorkerPage';workerPage.dataset.clAdminPage='true';customerPage.after(workerPage);
  const detail=document.getElementById('adminCustomerDetail');const originalParent=detail?.parentElement;
+ const workerDetail=document.getElementById('adminWorkerDetail');const workerOriginalParent=workerDetail?.parentElement;
  let current='overview';
  function allowed(page){
   if(page==='members')return allowed('workers')&&allowed('customers');
+  if(page==='workerprofile')return allowed('workers');
+  if(page==='customerprofile')return allowed('customers');
   const isMain=root.dataset.adminRole==='main_admin';
   if(page==='subadmins'||page==='chats')return isMain;
+  if(page==='reviews')return ['main_admin','admin'].includes(root.dataset.adminRole||'');
   if(page==='officialjobs')return !!(window.clOfficialJobAccess?.create||window.clOfficialJobAccess?.edit);
   if(page==='officialchats')return document.getElementById('clOfficialJobChatsNav')?.style.display!=='none';
   const link=nav.querySelector('[data-cl-admin-target="'+page+'"]');
@@ -10950,22 +10969,50 @@ document.addEventListener('DOMContentLoaded',function(){
  function go(page){
   if(!labels[page]||!allowed(page))page='overview';
   if(current==='customerprofile'&&page!=='customerprofile'&&detail&&originalParent)originalParent.appendChild(detail);
+  if(current==='workerprofile'&&page!=='workerprofile'&&workerDetail&&workerOriginalParent)workerOriginalParent.appendChild(workerDetail);
   current=page;root.dataset.clAdminPage=page;root.classList.add('cl-admin-pages-active');
-  [...sections,customerPage].forEach(el=>el.classList.toggle('cl-admin-page-current',(page==='members'?(el===pages.workers||el===pages.customers):el===(page==='customerprofile'?customerPage:pages[page]))));
+  [...sections,customerPage,workerPage].forEach(el=>el.classList.toggle('cl-admin-page-current',(
+    page==='members'?(el===pages.workers||el===pages.customers):
+    page==='customerprofile'?(el===customerPage):
+    page==='workerprofile'?(el===workerPage):
+    el===pages[page]
+  )));
   if(page==='members'){pages.workers?.classList.remove('hidden');pages.customers?.classList.remove('hidden');}
   if(pages[page]&&allowed(page))pages[page].classList.remove('hidden');
   if(root.dataset.adminRole==='sub_admin')pages.subadmins?.classList.add('hidden');
   if(page==='officialchats')window.clRefreshOfficialJobChats?.();
-  title.textContent=labels[page];back.style.display=page==='overview'?'none':'inline-flex';
-  back.textContent=page==='customerprofile'?'← Customers':'← Overview';
+  if(page==='reviews')document.getElementById('clAdminWorkerReviewsRefresh')?.click();
+  crumb.textContent=breadcrumbs[page]||'Clean Lanka Admin';
+  title.textContent=labels[page];
+  back.style.display=page==='overview'?'none':'inline-flex';
+  back.textContent=page==='customerprofile'?'← Back to Customers':page==='workerprofile'?'← Back to Workers':'← Overview';
   if(page==='customerprofile'&&detail){customerPage.appendChild(detail);detail.classList.remove('hidden');}
-  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('cl-admin-nav-selected',a.dataset.clAdminTarget===page));
+  if(page==='workerprofile'&&workerDetail){workerPage.appendChild(workerDetail);workerDetail.classList.remove('hidden');}
+  const navActive=page==='workerprofile'?'workers':page==='customerprofile'?'customers':page;
+  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('cl-admin-nav-selected',a.dataset.clAdminTarget===navActive));
+  window.clAdminSyncShellState?.(page,navActive);
+  window.clCloseAdminDrawer?.();
   root.scrollTop=0;
  }
  root._clGoAdminPage=go;
- const targets={'#adminOverview':'overview','#adminWorkersHeading':'workers','#adminCustomersHeading':'customers','#adminBookingsHeading':'bookings','#adminChatsHeading':'chats','#adminOfficialJobsMount':'officialjobs','#clOfficialJobChats':'officialchats','#adminNotificationsHeading':'notifications','#adminSubAdminsHeading':'subadmins','#clAdminPublicPreview':'website'};
- nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='/government-jobs.html?manage=1')return; a.dataset.clAdminTarget=targets[a.getAttribute('href')]||'overview';a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.clAdminTarget);});});
- back.addEventListener('click',()=>go(current==='customerprofile'?'customers':'overview'));
+ root._clRegisterAdminPage=function(key,label,el,linkEl){
+  if(!key||!el)return;
+  pages[key]=el;
+  if(label)labels[key]=label;
+  el.dataset.clAdminPage='true';
+  if(!sections.includes(el))sections.push(el);
+  if(linkEl){
+   linkEl.dataset.clAdminTarget=key;
+   if(!linkEl.dataset.clBoundRouter){
+    linkEl.dataset.clBoundRouter='1';
+    linkEl.addEventListener('click',e=>{e.preventDefault();go(key);});
+   }
+  }
+  el.classList.toggle('cl-admin-page-current',current===key);
+ };
+ const targets={'#adminOverview':'overview','#adminWorkersHeading':'workers','#adminCustomersHeading':'customers','#adminBookingsHeading':'bookings','#adminChatsHeading':'chats','#adminOfficialJobsMount':'officialjobs','#clOfficialJobChats':'officialchats','#adminNotificationsHeading':'notifications','#adminSubAdminsHeading':'subadmins','#clAdminPublicPreview':'website','#clAdminWorkerReviewsSection':'reviews'};
+ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='/government-jobs.html?manage=1')return; a.dataset.clAdminTarget=targets[a.getAttribute('href')]||'overview';a.dataset.clBoundRouter='1';a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.clAdminTarget);});});
+ back.addEventListener('click',()=>go(current==='customerprofile'?'customers':current==='workerprofile'?'workers':'overview'));
  document.getElementById('clAdminHeaderHomeButton')?.addEventListener('click',()=>document.getElementById('clDashboardHomeButton')?.click());
  const list=document.getElementById('adminCustomerList');
  list?.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('article'))setTimeout(()=>go('customerprofile'),80);});
@@ -13394,4 +13441,1119 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   };
 })();
 </script>
+
+<style id="cl-admin-modern-shell-20261225">
+/* Clean Lanka Modern Admin Console Shell (v3) — Desktop Left Rail + Mobile Drawer + Master-Detail */
+body.admin-dashboard-mode #adminDashboard.cl-admin-v3 {
+  background: #f4f6f9 !important;
+  color: #0f172a !important;
+  padding: 0 !important;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif !important;
+}
+body.admin-dashboard-mode #adminDashboard.cl-admin-v3 > .max-w-7xl {
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Hide redundant legacy clutter banners */
+body #adminDashboard.cl-admin-v3 .cl-admin-welcome-strip {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-welcome {
+  display: none !important;
+  margin: 14px 0 0 !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+body #adminDashboard.cl-admin-v3[data-cl-admin-page="overview"] .admin-welcome {
+  display: block !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-welcome > h2,
+body #adminDashboard.cl-admin-v3 .admin-welcome > p:not(#adminDashboardMessage) {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 #adminDashboardMessage {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminDashboardMessage:empty {
+  display: none !important;
+}
+
+/* Clean Sticky Top App Bar */
+body #adminDashboard.cl-admin-v3 .admin-topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+  min-height: 64px !important;
+  padding: 10px 20px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  color: #0f172a !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-brand > div:last-child {
+  min-width: 0 !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-brand-mark {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-brand p:first-child {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 .admin-brand h1 {
+  margin: 0 !important;
+  font-size: 17px !important;
+  line-height: 1.2 !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+  letter-spacing: -0.02em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminDashboardEmailName {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 #adminDashboardEmail {
+  margin: 2px 0 0 !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminMenuToggle {
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 11px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  flex: 0 0 auto !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminTopBell {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  color: #334155 !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminTopBell:hover {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminTopBell .cl-top-bell-badge {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: #dc2626 !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 2px solid #fff !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminTopBell .cl-top-bell-badge.hidden {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton {
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminDashboardLogoutButton {
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  border: 1px solid #fecdd3 !important;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+}
+body #adminDashboard.cl-admin-v3 #adminDashboardLogoutButton:hover {
+  background: #ffe4e6 !important;
+}
+
+/* Granted permissions notice for Sub Admins */
+body #adminDashboard.cl-admin-v3 #clGrantedPermissions {
+  margin: 14px 20px 0 !important;
+  border-radius: 14px !important;
+  border: 1px solid #bfdbfe !important;
+  background: #eff6ff !important;
+}
+
+/* Desktop 2-Column Workspace (Sidebar + Main Canvas) */
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace {
+  display: grid !important;
+  grid-template-columns: 262px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 0 !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: calc(100dvh - 64px) !important;
+}
+
+/* Organized Crisp Light Sidebar */
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav {
+  position: sticky !important;
+  top: 64px !important;
+  height: calc(100dvh - 64px) !important;
+  max-height: calc(100dvh - 64px) !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  padding: 14px 12px 24px !important;
+  margin: 0 !important;
+  width: 262px !important;
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-side-heading {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-drawer-head {
+  display: none !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 4px 6px 12px !important;
+  margin-bottom: 8px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-drawer-head strong {
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-drawer-close {
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  border-radius: 9px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #334155 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-nav-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  margin-bottom: 12px !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-nav-group.hidden {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-nav-group-label {
+  padding: 4px 10px 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  color: #64748b !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 9px 11px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #334155 !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a[style*="display: none"],
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a[hidden],
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a.hidden {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: transparent !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a.cl-admin-nav-selected {
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  border-color: #a7f3d0 !important;
+  font-weight: 850 !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a .cl-nav-ico {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  color: #64748b !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a.cl-admin-nav-selected .cl-nav-ico {
+  color: #059669 !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a .cl-nav-txt {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a .cl-nav-ext {
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  font-weight: 800 !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav a .cl-doc-nav-badge {
+  margin-left: auto !important;
+  flex: 0 0 auto !important;
+}
+
+/* Main Content Area */
+body #adminDashboard.cl-admin-v3 .cl-admin-main {
+  width: 100% !important;
+  max-width: 1220px !important;
+  margin: 0 auto !important;
+  padding: 22px 26px 56px !important;
+  min-width: 0 !important;
+}
+
+/* Crisp Page Header & Breadcrumb */
+body #adminDashboard.cl-admin-v3 #clAdminPageHeader {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 0 0 16px !important;
+  margin: 0 0 18px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminPageBreadcrumb {
+  margin: 0 0 3px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  letter-spacing: 0.01em !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminPageTitle {
+  margin: 0 !important;
+  font-size: clamp(20px, 2.2vw, 26px) !important;
+  font-weight: 900 !important;
+  color: #0f172a !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.2 !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminPageBack {
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminPageBack:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Overview KPI Grid — Uniform Crisp White Cards */
+body #adminDashboard.cl-admin-v3.cl-admin-pages-active #adminOverview.cl-admin-page-current {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin: 0 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat {
+  position: relative !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 1px solid #e2e8f0 !important;
+  border-top: 3px solid #059669 !important;
+  border-radius: 15px !important;
+  padding: 18px 18px 16px !important;
+  min-height: 108px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease !important;
+}
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:has(#adminTotalMembers) { border-top-color: #059669 !important; }
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:has(#adminCustomerCount) { border-top-color: #0284c7 !important; }
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:has(#adminWorkerCount) { border-top-color: #0d9488 !important; }
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:has(#adminPendingWorkerCount) { border-top-color: #d97706 !important; }
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:has(#adminApprovedWorkerCount) { border-top-color: #16a34a !important; }
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:has(#adminAccessLabel) { border-top-color: #475569 !important; }
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+  border-color: #cbd5e1 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat .stat-label {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 750 !important;
+  color: #64748b !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat .stat-value {
+  margin: 8px 0 0 !important;
+  font-size: clamp(24px, 2.5vw, 32px) !important;
+  font-weight: 900 !important;
+  color: #0f172a !important;
+  line-height: 1.15 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat #adminAccessLabel {
+  font-size: clamp(17px, 1.8vw, 22px) !important;
+  color: #065f46 !important;
+}
+
+/* Overview Quick Actions Grid */
+body #adminDashboard.cl-admin-v3 #clAdminQuickActions {
+  grid-column: 1 / -1 !important;
+  margin-top: 6px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-head {
+  margin: 0 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 850 !important;
+  color: #475569 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  text-align: left !important;
+  padding: 13px 14px !important;
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-btn:hover {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+  transform: translateY(-1px) !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-btn.hidden {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-btn strong {
+  font-size: 13.5px !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+  line-height: 1.25 !important;
+}
+body #adminDashboard.cl-admin-v3 .cl-qa-btn span {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+  line-height: 1.35 !important;
+}
+
+/* Unified Clean Section Surfaces */
+body #adminDashboard.cl-admin-v3 #adminCustomersSection,
+body #adminDashboard.cl-admin-v3 #adminSubAdminsSection,
+body #adminDashboard.cl-admin-v3 #adminBookingsSection,
+body #adminDashboard.cl-admin-v3 #adminChatsSection,
+body #adminDashboard.cl-admin-v3 #adminNotificationsSection,
+body #adminDashboard.cl-admin-v3 #clOfficialJobChats,
+body #adminDashboard.cl-admin-v3 #clAdminWorkerReviewsSection,
+body #adminDashboard.cl-admin-v3 #clAdminPublicPreview,
+body #adminDashboard.cl-admin-v3 section[aria-labelledby="adminWorkersHeading"] {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  padding: 20px !important;
+  margin: 0 0 18px !important;
+}
+body #adminDashboard.cl-admin-v3 #adminCustomersHeading,
+body #adminDashboard.cl-admin-v3 #adminSubAdminsHeading,
+body #adminDashboard.cl-admin-v3 #adminWorkersHeading,
+body #adminDashboard.cl-admin-v3 #adminBookingsHeading,
+body #adminDashboard.cl-admin-v3 #adminNotificationsHeading,
+body #adminDashboard.cl-admin-v3 #adminChatsHeading,
+body #adminDashboard.cl-admin-v3 #clAdminWorkerReviewsHeading {
+  font-size: 18px !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+  margin: 0 !important;
+}
+
+/* Scannable White Cards for Workers, Customers, Bookings */
+body #adminDashboard.cl-admin-v3 #adminCustomerList article,
+body #adminDashboard.cl-admin-v3 #adminWorkerList article,
+body #adminDashboard.cl-admin-v3 #adminBookingList article {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 16px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+body #adminDashboard.cl-admin-v3 #adminCustomerList article:hover,
+body #adminDashboard.cl-admin-v3 #adminWorkerList article:hover,
+body #adminDashboard.cl-admin-v3 #adminBookingList article:hover {
+  border-color: #94a3b8 !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07) !important;
+}
+body #adminDashboard.cl-admin-v3 #adminCustomerList article h3,
+body #adminDashboard.cl-admin-v3 #adminWorkerList article h3 {
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  color: #0f172a !important;
+  margin: 0 !important;
+}
+body #adminDashboard.cl-admin-v3 #adminCustomerList article button,
+body #adminDashboard.cl-admin-v3 #adminWorkerList article button {
+  border-radius: 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  padding: 10px 14px !important;
+}
+
+/* Dedicated Master-Detail Sheets (Worker Profile & Customer Profile) */
+body #adminDashboard.cl-admin-v3 #clAdminWorkerPage,
+body #adminDashboard.cl-admin-v3 #clAdminCustomerPage {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminWorkerPage #adminWorkerDetail,
+body #adminDashboard.cl-admin-v3 #clAdminCustomerPage #adminCustomerDetail {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body #adminDashboard.cl-admin-v3 #adminWorkerDetail .cl-worker-hero {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 16px !important;
+  margin-bottom: 16px !important;
+}
+
+/* Mobile Drawer Backdrop & Bottom Bar (Hidden on Desktop >= 1024px) */
+#clAdminDrawerBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+#clAdminDrawerBackdrop.is-open {
+  display: block;
+}
+body #adminDashboard.cl-admin-v3 #clAdminMobileBar {
+  display: none !important;
+}
+
+/* Responsive Tablet & Mobile Shell (< 1024px) */
+@media (max-width: 1023px) {
+  body #adminDashboard.cl-admin-v3 #clAdminMenuToggle {
+    display: inline-flex !important;
+  }
+  body #adminDashboard.cl-admin-v3 .cl-admin-workspace {
+    display: block !important;
+    min-height: calc(100dvh - 64px) !important;
+  }
+  body #adminDashboard.cl-admin-v3 .cl-admin-workspace > .admin-nav {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    width: min(296px, 84vw) !important;
+    z-index: 90 !important;
+    transform: translateX(-106%) !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24) !important;
+    padding: 14px 12px 32px !important;
+  }
+  body #adminDashboard.cl-admin-v3.cl-drawer-open .cl-admin-workspace > .admin-nav {
+    transform: translateX(0) !important;
+  }
+  body #adminDashboard.cl-admin-v3 .cl-drawer-head {
+    display: flex !important;
+  }
+  body #adminDashboard.cl-admin-v3 .cl-admin-main {
+    padding: 16px 14px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body #adminDashboard.cl-admin-v3 .cl-qa-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMobileBar {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 70 !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMobileBar button {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-height: 48px !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
+    line-height: 1.15 !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMobileBar button.is-active {
+    color: #065f46 !important;
+    background: #ecfdf5 !important;
+    font-weight: 850 !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMobileBar button svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMobileBar .cl-mob-badge {
+    position: absolute !important;
+    top: 2px !important;
+    right: calc(50% - 18px) !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMobileBar .cl-mob-badge.hidden {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body #adminDashboard.cl-admin-v3 .admin-topbar {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  body #adminDashboard.cl-admin-v3 .admin-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+  }
+  body #adminDashboard.cl-admin-v3 .admin-brand h1 {
+    font-size: 15px !important;
+  }
+  body #adminDashboard.cl-admin-v3 #adminDashboardEmail {
+    display: none !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton span.cl-btn-label {
+    display: none !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton {
+    padding: 0 10px !important;
+  }
+  body #adminDashboard.cl-admin-v3 #adminDashboardLogoutButton {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+  body #adminDashboard.cl-admin-v3.cl-admin-pages-active #adminOverview.cl-admin-page-current {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat {
+    padding: 14px 13px !important;
+    min-height: 92px !important;
+  }
+  body #adminDashboard.cl-admin-v3 #adminCustomersSection,
+  body #adminDashboard.cl-admin-v3 #adminSubAdminsSection,
+  body #adminDashboard.cl-admin-v3 #adminBookingsSection,
+  body #adminDashboard.cl-admin-v3 #adminChatsSection,
+  body #adminDashboard.cl-admin-v3 #adminNotificationsSection,
+  body #adminDashboard.cl-admin-v3 #clOfficialJobChats,
+  body #adminDashboard.cl-admin-v3 #clAdminWorkerReviewsSection,
+  body #adminDashboard.cl-admin-v3 #clAdminPublicPreview,
+  body #adminDashboard.cl-admin-v3 section[aria-labelledby="adminWorkersHeading"],
+  body #adminDashboard.cl-admin-v3 #clAdminWorkerPage,
+  body #adminDashboard.cl-admin-v3 #clAdminCustomerPage {
+    padding: 14px !important;
+  }
+}
+</style>
+
+<script id="cl-admin-modern-shell-js-20261225">
+(function () {
+  const root = document.getElementById('adminDashboard');
+  if (!root) return;
+  const nav = root.querySelector('.admin-nav');
+  const topbar = root.querySelector('.admin-topbar');
+  const brand = topbar?.querySelector('.admin-brand');
+  const headerActions = topbar?.querySelector('.cl-admin-header-actions');
+  if (!nav || !topbar) return;
+
+  root.classList.add('cl-admin-v3');
+
+  const ICONS = {
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+    overview: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+    workers: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    customers: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+    reviews: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    bookings: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    officialjobs: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    govtjobs: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M4 10h16"/><path d="M12 3l9 5H3l9-5z"/><path d="M6 10v8"/><path d="M10 10v8"/><path d="M14 10v8"/><path d="M18 10v8"/></svg>',
+    notifications: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    messages: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    chats: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    subadmins: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    website: '<svg class="cl-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+  };
+
+  // 1. Register dynamically created Worker Reviews section cleanly into the page router.
+  const reviewSec = document.getElementById('clAdminWorkerReviewsSection');
+  const reviewLink = nav.querySelector('a[href="#clAdminWorkerReviewsSection"]');
+  if (reviewSec && typeof root._clRegisterAdminPage === 'function') {
+    root._clRegisterAdminPage('reviews', 'Worker Reviews Moderation', reviewSec, reviewLink);
+  }
+
+  // 2. Add mobile drawer toggle & top notification bell to the sticky header.
+  const menuBtn = document.createElement('button');
+  menuBtn.type = 'button';
+  menuBtn.id = 'clAdminMenuToggle';
+  menuBtn.setAttribute('aria-label', 'Open Admin menu');
+  menuBtn.innerHTML = ICONS.menu.replace('<svg ', '<svg width="18" height="18" ') + '<span>Menu</span>';
+  if (brand) topbar.insertBefore(menuBtn, brand);
+
+  let topBellBtn = null;
+  let topBellBadge = null;
+  if (headerActions) {
+    topBellBtn = document.createElement('button');
+    topBellBtn.type = 'button';
+    topBellBtn.id = 'clAdminTopBell';
+    topBellBtn.setAttribute('aria-label', 'Open Notifications and 14-day reminders');
+    topBellBtn.innerHTML = ICONS.notifications.replace('class="cl-nav-ico"', 'width="18" height="18"');
+    topBellBadge = document.createElement('span');
+    topBellBadge.className = 'cl-top-bell-badge hidden';
+    topBellBtn.append(topBellBadge);
+    topBellBtn.addEventListener('click', () => root._clGoAdminPage?.('notifications'));
+    headerActions.prepend(topBellBtn);
+
+    const homeBtn = document.getElementById('clAdminHeaderHomeButton');
+    if (homeBtn) {
+      homeBtn.innerHTML = ICONS.website.replace('class="cl-nav-ico"', 'width="16" height="16"') + '<span class="cl-btn-label">Public Site</span>';
+    }
+  }
+
+  // 3. Create backdrop & mobile drawer header inside #adminDashboard (kept visible in admin-dashboard-mode).
+  const backdrop = document.createElement('div');
+  backdrop.id = 'clAdminDrawerBackdrop';
+  root.append(backdrop);
+
+  const drawerHead = document.createElement('div');
+  drawerHead.className = 'cl-drawer-head';
+  const drawerTitle = document.createElement('strong');
+  drawerTitle.textContent = 'Clean Lanka Admin';
+  const drawerClose = document.createElement('button');
+  drawerClose.type = 'button';
+  drawerClose.className = 'cl-drawer-close';
+  drawerClose.setAttribute('aria-label', 'Close Admin menu');
+  drawerClose.textContent = '✕';
+  drawerHead.append(drawerTitle, drawerClose);
+
+  function openDrawer() {
+    root.classList.add('cl-drawer-open');
+    backdrop.classList.add('is-open');
+  }
+  function closeDrawer() {
+    root.classList.remove('cl-drawer-open');
+    backdrop.classList.remove('is-open');
+  }
+  window.clCloseAdminDrawer = closeDrawer;
+  menuBtn.addEventListener('click', openDrawer);
+  drawerClose.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && root.classList.contains('cl-drawer-open')) closeDrawer();
+  });
+
+  // 4. Organize existing nav links into 4 clean logical groups with crisp SVG icons.
+  const NAV_SPEC = [
+    {
+      group: 'main',
+      title: 'Main',
+      items: [
+        { href: '#adminOverview', label: 'Overview', icon: 'overview' }
+      ]
+    },
+    {
+      group: 'people',
+      title: 'People & Verification',
+      items: [
+        { href: '#adminWorkersHeading', label: 'Workers', icon: 'workers' },
+        { href: '#adminCustomersHeading', label: 'Customers', icon: 'customers' },
+        { href: '#clAdminWorkerReviewsSection', label: 'Worker Reviews', icon: 'reviews' }
+      ]
+    },
+    {
+      group: 'jobs',
+      title: 'Jobs & Bookings',
+      items: [
+        { href: '#adminBookingsHeading', label: 'Bookings', icon: 'bookings' },
+        { href: '#adminOfficialJobsMount', label: 'Official Job Posting', icon: 'officialjobs' },
+        { href: '/government-jobs.html?manage=1', label: 'Government Jobs', icon: 'govtjobs', external: true }
+      ]
+    },
+    {
+      group: 'system',
+      title: 'Messages & System',
+      items: [
+        { href: '#adminNotificationsHeading', label: 'Notifications', icon: 'notifications' },
+        { href: '#clOfficialJobChats', label: 'Official Job Messages', icon: 'messages' },
+        { href: '#adminChatsHeading', label: 'All Chats', icon: 'chats' },
+        { href: '#adminSubAdminsHeading', label: 'Sub Admins', icon: 'subadmins' },
+        { href: '#clAdminPublicPreview', label: 'Website Preview', icon: 'website' }
+      ]
+    }
+  ];
+
+  const existingLinks = new Map();
+  nav.querySelectorAll('a').forEach(a => {
+    const href = a.getAttribute('href');
+    if (href) existingLinks.set(href, a);
+  });
+
+  const groupEls = [];
+  nav.prepend(drawerHead);
+  NAV_SPEC.forEach(spec => {
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'cl-nav-group';
+    groupDiv.dataset.clNavGroup = spec.group;
+    const labelEl = document.createElement('div');
+    labelEl.className = 'cl-nav-group-label';
+    labelEl.textContent = spec.title;
+    groupDiv.append(labelEl);
+
+    spec.items.forEach(item => {
+      const link = existingLinks.get(item.href);
+      if (!link) return;
+      const existingBadge = link.querySelector('.cl-doc-nav-badge');
+      link.innerHTML = (ICONS[item.icon] || ICONS.overview) +
+        `<span class="cl-nav-txt">${item.label}</span>` +
+        (item.external ? '<span class="cl-nav-ext" aria-hidden="true">↗</span>' : '');
+      if (existingBadge) link.append(existingBadge);
+      groupDiv.append(link);
+    });
+    nav.append(groupDiv);
+    groupEls.push(groupDiv);
+  });
+
+  function isLinkVisible(a) {
+    if (!a) return false;
+    return !a.hidden && a.style.display !== 'none' && !a.classList.contains('hidden');
+  }
+
+  // 5. Add clean Overview Quick Actions strip right inside #adminOverview.
+  const overview = document.getElementById('adminOverview');
+  const qaButtons = [];
+  if (overview && !document.getElementById('clAdminQuickActions')) {
+    const qaWrap = document.createElement('div');
+    qaWrap.id = 'clAdminQuickActions';
+    const qaHead = document.createElement('p');
+    qaHead.className = 'cl-qa-head';
+    qaHead.textContent = 'Quick Actions';
+    const qaGrid = document.createElement('div');
+    qaGrid.className = 'cl-qa-grid';
+
+    const quickDefs = [
+      {
+        title: 'Review Pending Workers',
+        desc: 'Check documents & approve new workers',
+        checkHref: '#adminWorkersHeading',
+        onClick: () => {
+          const filter = document.getElementById('adminWorkerStatusFilter');
+          if (filter) { filter.value = 'pending'; filter.dispatchEvent(new Event('change', { bubbles: true })); }
+          root._clGoAdminPage?.('workers');
+        }
+      },
+      {
+        title: '14-Day Doc Reminders',
+        desc: 'Send WhatsApp & Email reminders',
+        checkHref: '#adminNotificationsHeading',
+        onClick: () => root._clGoAdminPage?.('notifications')
+      },
+      {
+        title: 'Manage Bookings',
+        desc: 'Review job requests & applications',
+        checkHref: '#adminBookingsHeading',
+        onClick: () => root._clGoAdminPage?.('bookings')
+      },
+      {
+        title: 'Government Jobs ↗',
+        desc: 'Add or edit Sri Lanka government jobs',
+        href: '/government-jobs.html?manage=1'
+      }
+    ];
+
+    quickDefs.forEach(def => {
+      const el = document.createElement(def.href ? 'a' : 'button');
+      el.className = 'cl-qa-btn';
+      if (def.href) {
+        el.href = def.href;
+      } else {
+        el.type = 'button';
+        el.addEventListener('click', def.onClick);
+      }
+      const s = document.createElement('strong');
+      s.textContent = def.title;
+      const p = document.createElement('span');
+      p.textContent = def.desc;
+      el.append(s, p);
+      if (def.checkHref) el.dataset.clCheckHref = def.checkHref;
+      qaGrid.append(el);
+      qaButtons.push(el);
+    });
+    qaWrap.append(qaHead, qaGrid);
+    overview.append(qaWrap);
+  }
+
+  // 6. Add clean Mobile Bottom Navigation Bar (< 1024px).
+  const mobBar = document.createElement('nav');
+  mobBar.id = 'clAdminMobileBar';
+  mobBar.setAttribute('aria-label', 'Quick Admin navigation');
+  const mobDefs = [
+    { key: 'overview', label: 'Overview', icon: 'overview' },
+    { key: 'workers', label: 'Workers', icon: 'workers', checkHref: '#adminWorkersHeading' },
+    { key: 'bookings', label: 'Bookings', icon: 'bookings', checkHref: '#adminBookingsHeading' },
+    { key: 'notifications', label: 'Alerts', icon: 'notifications', checkHref: '#adminNotificationsHeading', badge: true },
+    { key: 'menu', label: 'Menu', icon: 'menu' }
+  ];
+  let mobBellBadge = null;
+  const mobBtns = new Map();
+  mobDefs.forEach(def => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.clMobKey = def.key;
+    b.innerHTML = ICONS[def.icon].replace('class="cl-nav-ico"', '') + `<span>${def.label}</span>`;
+    if (def.badge) {
+      mobBellBadge = document.createElement('span');
+      mobBellBadge.className = 'cl-mob-badge hidden';
+      b.append(mobBellBadge);
+    }
+    b.addEventListener('click', () => {
+      if (def.key === 'menu') openDrawer();
+      else root._clGoAdminPage?.(def.key);
+    });
+    mobBar.append(b);
+    mobBtns.set(def.key, { btn: b, checkHref: def.checkHref });
+  });
+  root.append(mobBar);
+
+  function syncPermissionsAndBadges() {
+    // Restrict Worker Reviews nav visibility to Main Admin & Admin.
+    const role = root.dataset.adminRole || '';
+    if (reviewLink && role) {
+      const canReview = ['main_admin', 'admin'].includes(role);
+      reviewLink.hidden = !canReview;
+      reviewLink.style.display = canReview ? '' : 'none';
+    }
+
+    // Hide empty nav groups cleanly.
+    groupEls.forEach(group => {
+      const links = [...group.querySelectorAll('a')];
+      const anyVisible = links.some(isLinkVisible);
+      group.classList.toggle('hidden', !anyVisible);
+    });
+
+    // Hide quick action buttons for restricted Sub Admins.
+    qaButtons.forEach(btn => {
+      const href = btn.dataset.clCheckHref;
+      if (!href) return;
+      const linked = existingLinks.get(href);
+      btn.classList.toggle('hidden', !isLinkVisible(linked));
+    });
+
+    // Sync top bell & mobile bar alerts badge from sidebar notification badge.
+    const notifLink = existingLinks.get('#adminNotificationsHeading');
+    const canSeeNotif = isLinkVisible(notifLink);
+    if (topBellBtn) topBellBtn.style.display = canSeeNotif ? '' : 'none';
+    const navBadge = notifLink?.querySelector('.cl-doc-nav-badge');
+    const countText = navBadge ? navBadge.textContent.trim() : '';
+    [topBellBadge, mobBellBadge].forEach(el => {
+      if (!el) return;
+      if (countText && countText !== '0' && canSeeNotif) {
+        el.textContent = countText;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    });
+
+    // Disable restricted mobile tabs cleanly.
+    mobBtns.forEach(({ btn, checkHref }) => {
+      if (!checkHref) return;
+      const linked = existingLinks.get(checkHref);
+      btn.style.display = isLinkVisible(linked) ? '' : 'none';
+    });
+  }
+
+  window.clAdminSyncShellState = function (page, navActive) {
+    mobBtns.forEach(({ btn }, key) => {
+      btn.classList.toggle('is-active', key === navActive);
+    });
+    syncPermissionsAndBadges();
+  };
+
+  // Observe nav permission/badge updates and admin role updates.
+  const navObs = new MutationObserver(syncPermissionsAndBadges);
+  navObs.observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+  const roleObs = new MutationObserver(syncPermissionsAndBadges);
+  roleObs.observe(root, { attributes: true, attributeFilter: ['data-admin-role', 'data-cl-admin-page'] });
+
+  syncPermissionsAndBadges();
+  window.clAdminSyncShellState(root.dataset.clAdminPage || 'overview', root.dataset.clAdminPage || 'overview');
+})();
+</script>
+
 
