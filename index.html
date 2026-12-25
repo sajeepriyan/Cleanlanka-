@@ -4503,7 +4503,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
    <input id="hero-service-search" type="search" list="cleanLankaSearchSuggestions" autocomplete="off" placeholder="Search for services... (e.g. Electrician, Plumber, Cleaner, House Driver)" aria-label="Search any service or job">
    <datalist id="cleanLankaSearchSuggestions"><option value="House driver"><option value="House security guard"><option value="House maid"><option value="Home cleaning"><option value="Electrician"><option value="Plumber"><option value="Van driver"><option value="Car washing"><option value="Pet care"></datalist>
    <select id="hero-district-selector" aria-label="Select district"><option value="">All Sri Lanka</option><option>Ampara</option><option>Anuradhapura</option><option>Badulla</option><option>Batticaloa</option><option>Colombo</option><option>Galle</option><option>Gampaha</option><option>Hambantota</option><option>Jaffna</option><option>Kalutara</option><option>Kandy</option><option>Kegalle</option><option>Kilinochchi</option><option>Kurunegala</option><option>Mannar</option><option>Matale</option><option>Matara</option><option>Monaragala</option><option>Mullaitivu</option><option>Nuwara Eliya</option><option>Polonnaruwa</option><option>Puttalam</option><option>Ratnapura</option><option>Trincomalee</option><option>Vavuniya</option></select>
-   <button type="submit"><span class="material-symbols-outlined align-middle">search</span> Search</button>
+   <button type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span></button>
   </form>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 mb-10" id="registration-choices">
   <button type="button" onclick="openRegistration('customer')" class="group text-left rounded-[28px] p-5 sm:p-7 bg-gradient-to-br from-emerald-500 via-green-600 to-emerald-900 text-white shadow-xl hover:-translate-y-1 transition-all border-4 border-white/70">
@@ -6409,24 +6409,34 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
 </section></section></div></main></div></section>
 
 <!-- SECOND SCREEN: selected registration form -->
-<div id="registration-screen" class="hidden max-w-4xl mx-auto my-8 px-4">
-  <button type="button" onclick="closeRegistration()" class="mb-5 inline-flex items-center gap-2 rounded-full bg-slate-100 hover:bg-slate-200 px-5 py-3 font-bold text-slate-700">← Back to Home</button>
-<section id="clRegistrationRoleChoice" class="hidden max-w-2xl mx-auto my-10 rounded-3xl bg-white p-6 sm:p-9 shadow-xl border border-emerald-100" aria-labelledby="clRegistrationRoleHeading">
-  <p class="text-center text-sm font-black uppercase tracking-widest text-emerald-700">Welcome to Clean Lanka</p>
-  <h2 id="clRegistrationRoleHeading" class="text-2xl sm:text-3xl font-black text-center text-slate-900 mt-2">Choose Your Registration</h2>
-  <p class="text-center text-slate-600 mt-2 mb-7">Select how you want to join Clean Lanka.</p>
-  <div class="grid sm:grid-cols-2 gap-4">
-    <button type="button" onclick="openRegistration('customer')" class="text-left rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 hover:border-emerald-600 focus-visible:outline-4 focus-visible:outline-emerald-500">
-      <span class="material-symbols-outlined text-4xl text-emerald-700" aria-hidden="true">home</span>
-      <span class="block text-xl font-black text-emerald-900 mt-3">Customer Registration</span><span class="block text-xs font-medium text-emerald-800 mt-1">පාරිභෝගික ලියාපදිංචිය · வாடிக்கையாளர் பதிவு</span>
-      <span class="block text-sm text-emerald-800 mt-2">Find and book home services.</span>
-      <span class="block mt-4 font-black text-emerald-800">Register as Customer →</span>
+<div id="registration-screen" class="hidden max-w-4xl mx-auto px-4">
+  <button type="button" onclick="closeRegistration()" class="cl-reg-back-btn inline-flex items-center gap-2 rounded-full bg-white hover:bg-slate-100 px-4 py-2 font-bold text-slate-700">← Back to Home</button>
+<section id="clRegistrationRoleChoice" class="hidden max-w-2xl mx-auto rounded-2xl bg-white shadow-lg border border-emerald-100" aria-labelledby="clRegistrationRoleHeading">
+  <p class="cl-reg-eyebrow text-center font-black uppercase tracking-widest text-emerald-700">Welcome to Clean Lanka</p>
+  <h2 id="clRegistrationRoleHeading" class="font-black text-center text-slate-900">Choose Your Registration</h2>
+  <p class="cl-reg-sub text-center text-slate-600">Select how you want to join Clean Lanka.</p>
+  <div class="cl-reg-role-grid grid sm:grid-cols-2 gap-3">
+    <button type="button" onclick="openRegistration('customer')" class="cl-reg-role-card customer text-left rounded-2xl border border-emerald-200 bg-emerald-50/80 hover:border-emerald-500">
+      <div class="cl-reg-role-head">
+        <span class="cl-reg-role-icon customer" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg></span>
+        <div>
+          <span class="cl-reg-role-title block font-black text-emerald-950">Customer Registration</span>
+          <span class="cl-reg-role-lang block font-semibold text-emerald-800">පාරිභෝගික ලියාපදිංචිය · வாடிக்கையாளர் பதிவு</span>
+        </div>
+      </div>
+      <span class="cl-reg-role-desc block text-slate-700">Find and book trusted home services across Sri Lanka.</span>
+      <span class="cl-reg-role-cta block font-extrabold text-emerald-800">Register as Customer →</span>
     </button>
-    <button type="button" onclick="openRegistration('worker')" class="text-left rounded-2xl border-2 border-blue-200 bg-blue-50 p-6 hover:border-blue-600 focus-visible:outline-4 focus-visible:outline-blue-500">
-      <span class="material-symbols-outlined text-4xl text-blue-700" aria-hidden="true">engineering</span>
-      <span class="block text-xl font-black text-blue-900 mt-3">Worker Registration</span><span class="block text-xs font-medium text-blue-800 mt-1">සේවක ලියාපදිංචිය · பணியாளர் பதிவு</span>
-      <span class="block text-sm text-blue-800 mt-2">Create your professional worker profile.</span>
-      <span class="block mt-4 font-black text-blue-800">Register as Worker →</span>
+    <button type="button" onclick="openRegistration('worker')" class="cl-reg-role-card worker text-left rounded-2xl border border-blue-200 bg-blue-50/80 hover:border-blue-500">
+      <div class="cl-reg-role-head">
+        <span class="cl-reg-role-icon worker" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+        <div>
+          <span class="cl-reg-role-title block font-black text-blue-950">Worker Registration</span>
+          <span class="cl-reg-role-lang block font-semibold text-blue-800">සේවක ලියාපදිංචිය · பணியாளர் பதிவு</span>
+        </div>
+      </div>
+      <span class="cl-reg-role-desc block text-slate-700">Create your verified worker profile and get hired.</span>
+      <span class="cl-reg-role-cta block font-extrabold text-blue-800">Register as Worker →</span>
     </button>
   </div>
 </section>
@@ -10278,8 +10288,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const prior=document.querySelector('[id*="languageSelect"],[id*="LanguageSelect"],select[onchange*="Language"],select[onchange*="language"]');
   if(prior&&prior!==select){
    select.value=prior.value||'en';
-   select.addEventListener('change',()=>{prior.value=select.value;prior.dispatchEvent(new Event('change',{bubbles:true}))});
-  }else select.addEventListener('change',()=>{const status=document.getElementById('clLanguageStatus');if(status)status.textContent='Selected '+select.options[select.selectedIndex].text});
+   select.addEventListener('change',()=>{prior.value=select.value;prior.dispatchEvent(new Event('change',{bubbles:true}));select.blur();});
+  }else select.addEventListener('change',()=>{const status=document.getElementById('clLanguageStatus');if(status)status.textContent='Selected '+select.options[select.selectedIndex].text;select.blur();});
  }
 });
 </script>
@@ -16043,6 +16053,372 @@ body #homeMarketplace .cl-market-trust.cl080-trust {
   font-size: 12.5px !important;
   color: #475569 !important;
   line-height: 1.5 !important;
+}
+</style>
+
+<style id="cl-international-sizing-20261225">
+/* =========================================================
+   1. LANGUAGE SWITCHER — NO STUCK BLUE FOCUS RECTANGLE
+   ========================================================= */
+body #clPublicHeader .cl079-language {
+  overflow: hidden !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+body #clPublicHeader .cl079-language:focus-within {
+  border-color: #94a3b8 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+body #clPublicHeader .cl079-language select,
+body #clPublicHeader .cl079-language select:focus,
+body #clPublicHeader .cl079-language select:focus-visible,
+body #clPublicHeader .cl079-language select:active {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  border-radius: 999px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 2px center !important;
+  background-size: 12px 12px !important;
+  padding: 0 18px 0 2px !important;
+  margin: 0 !important;
+  height: 100% !important;
+  line-height: 1.2 !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* =========================================================
+   2. HERO & SEARCH BAR — INTERNATIONAL STANDARD PROPORTIONS
+   ========================================================= */
+main#top .cl-hero {
+  min-height: 270px !important;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 252, 250, 0.84) 55%, rgba(240, 253, 244, 0.56) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuAAjzqKxdAox3eqmZOqvb-P20ajbGbGrhmK7F_AP9x9R36XBKoEPPhLaJN-StESJ9ry-9Qqcu9pB6Fr6scLS_Jz_m6hGDNVCRzdeWwfpGYiKaZJsfh69gczSzwcKhTnF5Gml1cWUZZ4USUjTyVy4-9VVnW-KAEqGUXxGrDhbpFmba_uQ6z6mhyG6W7jJQFQQI3SGUvNefx_j6lMuctsF9KDQhplff5U4uXqIiUM8PpN") !important;
+  background-size: cover !important;
+  background-position: center 22% !important;
+}
+main#top .cl-hero .cl-home-motion-decor {
+  display: none !important;
+}
+main#top .cl-hero .cl-hero-inner {
+  max-width: 920px !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: 30px 20px 28px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+main#top .cl-hero h1 {
+  font-size: clamp(30px, 3.4vw, 44px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.025em !important;
+  font-weight: 900 !important;
+  margin: 0 0 8px !important;
+  text-shadow: none !important;
+}
+main#top .cl-hero .cl-hero-sub {
+  font-size: 15.5px !important;
+  line-height: 1.45 !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  max-width: 560px !important;
+  margin: 0 auto 6px !important;
+}
+main#top .cl-hero .cl-hero-tag {
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  font-weight: 750 !important;
+  font-style: normal !important;
+  color: #047857 !important;
+  margin: 0 auto 18px !important;
+}
+main#top #heroMarketplaceSearchForm {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 175px 126px !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: min(100%, 760px) !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 6px !important;
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 15px !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10) !important;
+}
+main#top #heroMarketplaceSearchForm:focus-within {
+  border-color: #10b981 !important;
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.16) !important;
+}
+main#top #heroMarketplaceSearchForm input,
+main#top #heroMarketplaceSearchForm select {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  box-sizing: border-box !important;
+}
+main#top #heroMarketplaceSearchForm input:focus,
+main#top #heroMarketplaceSearchForm select:focus {
+  outline: none !important;
+  border-color: #10b981 !important;
+  background: #ffffff !important;
+}
+main#top #heroMarketplaceSearchForm button[type="submit"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.22) !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+main#top #heroMarketplaceSearchForm button[type="submit"]:hover {
+  background: #047857 !important;
+}
+
+@media (max-width: 767px) {
+  main#top .cl-hero {
+    min-height: 0 !important;
+    background-position: 62% 20% !important;
+  }
+  main#top .cl-hero .cl-hero-inner {
+    padding: 18px 14px 18px !important;
+  }
+  main#top .cl-hero h1 {
+    font-size: clamp(23px, 6.2vw, 28px) !important;
+    line-height: 1.16 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 0 6px !important;
+  }
+  main#top .cl-hero .cl-hero-sub {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    max-width: 310px !important;
+    margin: 0 auto 4px !important;
+  }
+  main#top .cl-hero .cl-hero-tag {
+    font-size: 11.5px !important;
+    margin: 0 auto 12px !important;
+  }
+  main#top #heroMarketplaceSearchForm {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    border-width: 1.5px !important;
+    border-radius: 14px !important;
+    padding: 7px !important;
+    gap: 6px !important;
+  }
+  main#top #heroMarketplaceSearchForm input {
+    grid-column: 1 / -1 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    font-size: 13.5px !important;
+    padding: 0 11px !important;
+  }
+  main#top #heroMarketplaceSearchForm select {
+    grid-column: 1 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+  }
+  main#top #heroMarketplaceSearchForm button[type="submit"] {
+    grid-column: 2 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 15px !important;
+    font-size: 13.5px !important;
+    border-radius: 10px !important;
+  }
+}
+
+/* =========================================================
+   3. HOW CLEAN LANKA WORKS — COMPACT STANDARD STEP CARDS
+   ========================================================= */
+section#how-it-works {
+  padding: 36px 0 !important;
+}
+section#how-it-works > div > div:first-child {
+  margin-bottom: 22px !important;
+}
+section#how-it-works > div > div:first-child > span {
+  font-size: 11px !important;
+  padding: 4px 12px !important;
+  margin-bottom: 8px !important;
+}
+section#how-it-works > div > div:first-child > h2 {
+  font-size: clamp(22px, 3vw, 30px) !important;
+  line-height: 1.2 !important;
+}
+section#how-it-works > div > div:first-child > p {
+  font-size: 14px !important;
+  margin-top: 6px !important;
+  line-height: 1.5 !important;
+}
+section#how-it-works .grid {
+  gap: 14px !important;
+}
+section#how-it-works .grid > div {
+  padding: 18px 16px !important;
+  border-radius: 16px !important;
+  text-align: center !important;
+}
+section#how-it-works .grid > div > div:first-child {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 11px !important;
+  font-size: 17px !important;
+  margin-bottom: 10px !important;
+}
+section#how-it-works .grid > div > h3 {
+  font-size: 16.5px !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+}
+section#how-it-works .grid > div > p {
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  margin-top: 6px !important;
+}
+section#how-it-works .grid > div > div:last-child {
+  margin-top: 12px !important;
+  padding: 5px 11px !important;
+  font-size: 12px !important;
+}
+
+/* =========================================================
+   4. REGISTRATION SCREEN — ZERO TOP WASTE & FULL MOBILE FIT
+   ========================================================= */
+body.registration-mode > aside,
+body.registration-mode #clSupportButtons {
+  display: none !important;
+}
+body.registration-mode {
+  background: linear-gradient(160deg, #f8fafc 0%, #f0fdf4 55%, #eff6ff 100%) !important;
+  min-height: 100dvh !important;
+}
+body.registration-mode #registration-screen {
+  min-height: 100dvh !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 12px 14px 28px !important;
+  box-sizing: border-box !important;
+}
+#registration-screen .cl-reg-back-btn {
+  margin: 0 0 10px !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+#registration-screen #clRegistrationRoleChoice {
+  margin: 0 auto !important;
+  padding: 18px 16px !important;
+  border-radius: 20px !important;
+  border: 1px solid #dbece2 !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+}
+#registration-screen #clRegistrationRoleChoice .cl-reg-eyebrow {
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  margin: 0 !important;
+}
+#registration-screen #clRegistrationRoleHeading {
+  font-size: clamp(20px, 5vw, 26px) !important;
+  line-height: 1.2 !important;
+  margin: 4px 0 4px !important;
+}
+#registration-screen #clRegistrationRoleChoice .cl-reg-sub {
+  font-size: 13px !important;
+  margin: 0 0 14px !important;
+  line-height: 1.4 !important;
+}
+#registration-screen .cl-reg-role-grid {
+  gap: 11px !important;
+}
+#registration-screen .cl-reg-role-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 14px 15px !important;
+  border-radius: 15px !important;
+  border-width: 1.5px !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease !important;
+  cursor: pointer !important;
+}
+#registration-screen .cl-reg-role-card:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08) !important;
+}
+#registration-screen .cl-reg-role-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+}
+#registration-screen .cl-reg-role-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#registration-screen .cl-reg-role-icon.customer {
+  background: #d1fae5 !important;
+  color: #047857 !important;
+}
+#registration-screen .cl-reg-role-icon.worker {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+}
+#registration-screen .cl-reg-role-title {
+  font-size: 16.5px !important;
+  line-height: 1.25 !important;
+}
+#registration-screen .cl-reg-role-lang {
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+  margin-top: 2px !important;
+}
+#registration-screen .cl-reg-role-desc {
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+}
+#registration-screen .cl-reg-role-cta {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+#registration-screen #customer-register,
+#registration-screen #worker-register {
+  margin: 4px auto 24px !important;
+  padding: 18px 16px !important;
+  border-radius: 18px !important;
 }
 </style>
 
