@@ -4487,7 +4487,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
  <div class="cl-home-nav-inner">
   <a class="cl-home-brand" href="#top" aria-label="Clean Lanka Home"><img alt="Clean Lanka Sri Lanka leaf logo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSh7GcRie2m5v1OiH4IUu5lxi4Qmpn6h_Pep3G-39-hWm7AbRMjRiSaW8SsexcB7a_7tX9SAvOol6H691xnReL6mdZRfnbYcd-7BNMTw7Gg4htwndima_BEOAvVMt9HiksX1Ri23atqe1GVO1CKI16GOVKspLITaWrltY2U16g_mM9bw1hqxe2nZo7REvfttd1v1-sltMDGf-rk3tCAAVbMLB9FiHnjPpY0SBgHgnSEQYH5v3C8xoNg"><div><div class="cl-home-brand-name">Clean <span>Lanka</span></div><div class="cl-home-brand-sub">Home Services Marketplace</div></div></a>
   <button id="clHomeAccountName" type="button" class="hidden" aria-label="Open my dashboard" style="align-items:center;gap:8px;border:1px solid #cfe7d8;background:#f0fdf4;color:#0f5132;border-radius:999px;padding:10px 15px;font-weight:900;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="Open my dashboard"><span aria-hidden="true">👤</span><span id="clHomeAccountNameText">My Dashboard</span></button>
-  <nav class="cl-home-navlinks" aria-label="Main navigation"><a href="#top">⌂ Home</a><a href="#services-section">Services</a><a href="#homeWorkersHeading">Find Workers</a><a href="#homeJobsHeading">Job Opportunities</a><a href="/government-jobs.html">Government Jobs</a><a href="#worker-register" onclick="openRegistration('worker');return false;">For Workers</a><a href="#customer-register" onclick="openRegistration('customer');return false;">For Customers</a><button type="button" data-cl-open-live-chat class="font-extrabold text-blue-800" aria-label="Open Live Chat">Live Chat</button><a href="#contact">Contact Us</a></nav>
+  <nav class="cl-home-navlinks" aria-label="Main navigation"><a href="#top">⌂ Home</a><a href="#services-section">Services</a><a href="#homeWorkersHeading">Find Workers</a><a href="#homeJobsHeading">Job Opportunities</a><a href="#clGovernmentJobsHome">Government Jobs</a><a href="#worker-register" onclick="openRegistration('worker');return false;">For Workers</a><a href="#customer-register" onclick="openRegistration('customer');return false;">For Customers</a><button type="button" data-cl-open-live-chat class="font-extrabold text-blue-800" aria-label="Open Live Chat">Live Chat</button><a href="#contact">Contact Us</a></nav>
   <label class="cl079-language" aria-label="Choose language"><span aria-hidden="true">🌐</span><select id="cl079Language" aria-label="Language"><option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option></select></label><div class="cl-home-nav-actions"><button type="button" class="cl-home-login" onclick="openLoginPage()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="8" r="3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2H4Z"/></svg> Login</button></div>
  </div>
 </header>
@@ -4783,13 +4783,429 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
  </div>
  <div style="max-width:1350px;margin:18px auto 0;text-align:center;padding:4px 12px 0"><p style="color:#426554;font-size:15px;margin:0 0 10px;font-weight:600">Not sure which service to choose? Read what each professional can help with, what to ask and how to hire safely.</p><a href="/services.html" style="display:inline-flex;align-items:center;justify-content:center;background:#0f6946;color:white;border-radius:999px;text-decoration:none;font-size:15px;font-weight:800;padding:12px 22px;min-height:44px">Read All 12 Service Guides →</a></div>
 </section>
-<!-- Independent Government Jobs link: no changes to worker/customer job functionality. -->
-<section id="clGovernmentJobsHome" aria-labelledby="clGovernmentJobsHomeHeading" style="background:#f1f9f3;padding:20px 16px;border-top:1px solid #cde9d4;border-bottom:1px solid #cde9d4">
- <div style="max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px;background:#fff;border:1px solid #d5e8da;border-radius:16px;padding:19px 22px;box-shadow:0 6px 22px rgba(15,81,50,.07)">
-  <div style="min-width:0;flex:1 1 250px"><span style="font-weight:800;font-size:12px;color:#168347;letter-spacing:.07em">SRI LANKA • OFFICIAL VACANCY LINKS</span><h2 id="clGovernmentJobsHomeHeading" style="margin:5px 0 6px;font-weight:900;color:#0f5132;font-size:clamp(20px,2.5vw,28px)">🏛 Government Jobs</h2><p style="margin:0;color:#51705c;font-size:14px;line-height:1.5">அரச வேலைவாய்ப்புகள் • රජයේ රැකියා — Latest notices, closing dates and PDF application forms.</p></div>
-  <a href="/government-jobs.html" style="display:inline-flex;align-items:center;justify-content:center;background:#0f7542;color:#fff;min-height:46px;padding:12px 20px;border-radius:12px;font-weight:850;text-decoration:none;font-size:14px">View Government Jobs →</a>
+<!-- Independent Government Jobs live scrollable panel: matches Find Workers style, no changes to worker/customer job functionality. -->
+<style id="cl-govt-jobs-home-20261225">
+#clGovernmentJobsHome{
+  background:linear-gradient(180deg,#eff9f3,#f8fbf9);
+  padding:20px clamp(12px,2vw,30px) 10px;
+  scroll-margin-top:110px;
+}
+#clGovernmentJobsHome .cl-govt-shell{
+  max-width:1540px;margin:0 auto;
+  background:#fff;border:1px solid #d5e8da;border-radius:22px;
+  box-shadow:0 12px 32px #153d2c0e;overflow:hidden;
+}
+#clGovernmentJobsHome .cl-govt-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  min-height:89px;padding:17px 22px;
+  background:linear-gradient(105deg,#08613d,#058249 68%,#07a14d);
+  color:#fff;position:relative;overflow:hidden;
+}
+#clGovernmentJobsHome .cl-govt-banner::after{
+  content:"";position:absolute;right:-28px;bottom:-90px;width:220px;height:170px;
+  border-radius:50%;border:34px solid #ffffff12;pointer-events:none;
+}
+#clGovernmentJobsHome .cl-govt-brand{
+  display:flex;align-items:center;gap:12px;min-width:0;position:relative;z-index:1;flex:1 1 280px;
+}
+#clGovernmentJobsHome .cl-govt-mark{
+  width:36px;height:36px;color:#d3fbe7;flex:none;display:inline-flex;align-items:center;justify-content:center;
+}
+#clGovernmentJobsHome .cl-govt-title-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+#clGovernmentJobsHome #clGovernmentJobsHomeHeading{
+  font-size:clamp(22px,2.2vw,32px);font-weight:950;line-height:1.08;letter-spacing:-.6px;
+  color:#fff;margin:0;
+}
+#clGovernmentJobsHome .cl-govt-sl-flag{
+  display:inline-flex;align-items:center;flex:none;
+  width:56px;height:28px;border-radius:5px;overflow:hidden;
+  opacity:.42;pointer-events:none;user-select:none;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 1px 6px rgba(0,0,0,.16);
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.98) 25%,rgba(0,0,0,.98) 75%,rgba(0,0,0,.58));
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.98) 25%,rgba(0,0,0,.98) 75%,rgba(0,0,0,.58));
+}
+#clGovernmentJobsHome .cl-govt-sl-flag svg{
+  width:100%;height:100%;display:block;
+}
+#clGovernmentJobsHome .cl-govt-banner p{
+  font-size:13px;color:#ebfff1;margin:5px 0 0;line-height:1.4;
+}
+#clGovernmentJobsHome .cl-govt-banner-actions{
+  display:flex;align-items:center;gap:8px;position:relative;z-index:1;flex-wrap:wrap;
+}
+#clGovernmentJobsHome .cl-govt-banner-pill{
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font-size:12px;font-weight:850;color:#fff;text-decoration:none;
+  background:#ffffff22;border:1px solid #ffffff38;
+  padding:9px 14px;border-radius:999px;min-height:40px;
+  transition:background .15s ease;
+}
+#clGovernmentJobsHome .cl-govt-banner-pill:hover{background:#ffffff33}
+#clGovernmentJobsHome .cl-govt-inner{padding:18px 20px}
+#clGovernmentJobsHome .cl-govt-fields{
+  display:grid;grid-template-columns:minmax(180px,1.25fr) minmax(150px,.65fr) auto;
+  gap:9px;align-items:stretch;margin:0 0 10px;
+}
+#clGovernmentJobsHome .cl-govt-query-field,
+#clGovernmentJobsHome .cl-govt-district-field{
+  display:flex;align-items:center;gap:7px;min-width:0;
+  border:1px solid #cddbd5;border-radius:12px;background:#fff;padding:0 11px;
+  transition:border-color .15s ease;
+}
+#clGovernmentJobsHome .cl-govt-query-field:focus-within,
+#clGovernmentJobsHome .cl-govt-district-field:focus-within{
+  border-color:#0a9757;box-shadow:0 0 0 3px #15a65e20;
+}
+#clGovernmentJobsHome .cl-govt-ico{
+  width:18px;height:18px;flex:none;color:#069950;display:inline-block;
+}
+#clGovernmentJobsHome #homeGovtSearchText,
+#clGovernmentJobsHome #homeGovtSearchDistrict{
+  border:0;outline:0;box-shadow:none;background:transparent;
+  min-width:0;min-height:47px;height:48px;width:100%;
+  color:#17283c;font-size:13px;font-weight:650;padding:0;margin:0;
+}
+#clGovernmentJobsHome #homeGovtSearchButton{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  background:linear-gradient(120deg,#06904a,#006f39);color:#fff;
+  border:0;border-radius:11px;padding:10px 16px;min-height:48px;
+  font-size:13px;font-weight:850;cursor:pointer;
+}
+#clGovernmentJobsHome .cl-govt-meta-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:4px 0 11px;
+}
+#clGovernmentJobsHome #homeGovtMessage{
+  font-size:12px;color:#506959;font-weight:650;margin:0;
+}
+#clGovernmentJobsHome .cl-govt-scroll-hint{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#5b7367;font-weight:700;
+}
+#clGovernmentJobsHome #homeGovtJobResults{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;align-items:stretch;align-content:start;
+  max-height:440px;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;
+  padding:2px 4px 8px 2px;
+}
+#clGovernmentJobsHome #homeGovtJobResults.cl-list-empty{max-height:none;overflow:visible}
+#clGovernmentJobsHome .cl-govt-card{
+  display:flex;flex-direction:column;gap:7px;min-width:0;
+  background:#fff;border:1px solid #dfe9e3;border-radius:16px;padding:14px;
+  box-shadow:0 3px 9px #163a280a;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+#clGovernmentJobsHome .cl-govt-card:hover{
+  border-color:#9cd8b8;box-shadow:0 6px 16px #123e2a14;
+}
+#clGovernmentJobsHome .cl-govt-chips{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+#clGovernmentJobsHome .cl-govt-chip{
+  display:inline-flex;align-items:center;border-radius:999px;
+  padding:3px 9px;font-size:11px;font-weight:800;
+  background:#e8f8ee;color:#14683c;
+}
+#clGovernmentJobsHome .cl-govt-chip.upcoming{background:#eff6ff;color:#1d4ed8}
+#clGovernmentJobsHome .cl-govt-card h3{
+  font-size:15px;font-weight:900;line-height:1.3;color:#132239;margin:2px 0 0;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  overflow-wrap:anywhere;
+}
+#clGovernmentJobsHome .cl-govt-dept{
+  display:flex;align-items:flex-start;gap:5px;
+  font-size:12px;color:#4a6357;font-weight:700;line-height:1.35;margin:0;
+  overflow-wrap:anywhere;
+}
+#clGovernmentJobsHome .cl-govt-dept svg{
+  width:15px;height:15px;color:#087a45;flex:none;margin-top:1px;
+}
+#clGovernmentJobsHome .cl-govt-close{
+  display:flex;align-items:center;gap:5px;
+  font-size:12px;color:#14532d;font-weight:800;margin:0;
+}
+#clGovernmentJobsHome .cl-govt-close svg{width:15px;height:15px;color:#0d7a46;flex:none}
+#clGovernmentJobsHome .cl-govt-actions{
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:8px;
+  border-top:1px solid #eef3f0;
+}
+#clGovernmentJobsHome .cl-govt-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:35px;padding:7px 12px;border-radius:9px;border:0;
+  background:linear-gradient(115deg,#087d48,#07944f);color:#fff;
+  font-size:12px;font-weight:850;text-decoration:none;cursor:pointer;white-space:nowrap;
+}
+#clGovernmentJobsHome .cl-govt-btn.light{
+  background:#edf8f1;color:#0d5f37;border:1px solid #c4e4cf;
+}
+#clGovernmentJobsHome .cl-govt-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:14px;padding:12px 15px;border-radius:15px;
+  background:linear-gradient(115deg,#f3f7f5,#e8f1ed);border:1px solid #e3ece7;
+}
+#clGovernmentJobsHome .cl-govt-footer-note{
+  display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 240px;
+}
+#clGovernmentJobsHome .cl-govt-footer-note-ico{
+  width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;
+  border-radius:11px;background:#d9f5e7;color:#08764b;
+}
+#clGovernmentJobsHome .cl-govt-footer-note strong{display:block;font-size:13px;color:#1d3042;font-weight:900}
+#clGovernmentJobsHome .cl-govt-footer-note small{display:block;font-size:11px;color:#5b7064}
+#clGovernmentJobsHome .cl-govt-footer-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  background:#077947;color:#fff;text-decoration:none;border-radius:10px;
+  min-height:41px;padding:10px 16px;font-size:13px;font-weight:850;
+}
+#clGovernmentJobsHome .cl-govt-empty{
+  grid-column:1/-1;background:#f3faf5;color:#47685b;border:1px dashed #b4d8c3;
+  padding:20px;border-radius:13px;font-size:14px;font-weight:650;text-align:center;
+}
+#clGovernmentJobsHome .cl-govt-placeholder{
+  border:1px solid #e3ece7;border-radius:16px;padding:14px;min-height:142px;
+  background:linear-gradient(90deg,#f5faf7 25%,#eaf5ee 50%,#f5faf7 75%);
+  background-size:200% 100%;
+}
+@media(max-width:1100px){
+  #clGovernmentJobsHome #homeGovtJobResults{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  #clGovernmentJobsHome{padding:14px 10px 8px}
+  #clGovernmentJobsHome .cl-govt-shell{border-radius:18px}
+  #clGovernmentJobsHome .cl-govt-banner{padding:14px 15px;min-height:76px}
+  #clGovernmentJobsHome .cl-govt-mark{width:30px;height:30px}
+  #clGovernmentJobsHome #clGovernmentJobsHomeHeading{font-size:21px}
+  #clGovernmentJobsHome .cl-govt-sl-flag{width:46px;height:23px}
+  #clGovernmentJobsHome .cl-govt-banner p{font-size:12px}
+  #clGovernmentJobsHome .cl-govt-inner{padding:14px}
+  #clGovernmentJobsHome .cl-govt-fields{grid-template-columns:minmax(0,1.08fr) minmax(0,.88fr);gap:8px}
+  #clGovernmentJobsHome #homeGovtSearchButton{grid-column:1/-1;width:100%;min-height:44px}
+  #clGovernmentJobsHome #homeGovtJobResults{grid-template-columns:1fr;max-height:420px}
+  #clGovernmentJobsHome .cl-govt-footer-cta{width:100%}
+}
+</style>
+<section id="clGovernmentJobsHome" aria-labelledby="clGovernmentJobsHomeHeading">
+ <div class="cl-govt-shell">
+  <div class="cl-govt-banner">
+   <div class="cl-govt-brand">
+    <span class="cl-govt-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 20h20M12 3 3 8v2h18V8l-9-5Z"/></svg></span>
+    <div style="min-width:0">
+     <div class="cl-govt-title-row">
+      <h2 id="clGovernmentJobsHomeHeading">Government Jobs</h2>
+      <span class="cl-govt-sl-flag" aria-hidden="true" title="Sri Lanka">
+       <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <rect width="120" height="60" fill="#FFBE29"/>
+        <rect x="4" y="4" width="16" height="52" fill="#00534E"/>
+        <rect x="20" y="4" width="16" height="52" fill="#EB7400"/>
+        <rect x="40" y="4" width="76" height="52" fill="#8D153A"/>
+        <g fill="#FFBE29">
+         <path d="M44 8l5 2-2 5-3-7zM112 8l-5 2 2 5 3-7zM44 52l5-2-2-5-3 7zM112 52l-5-2 2-5 3 7z"/>
+         <path d="M62 17h3v21h-3z"/>
+         <path d="M58 21h11v3H58z"/>
+         <path d="M67 32c3-7 10-10 18-9 6 1 11 5 13 11 1 4 0 8-2 11h-6c1-3 1-6-1-7-2 4-7 6-12 5v4h-6v-6c-3-1-5-4-4-9zm11-3c-2 0-4 2-4 4s2 3 4 3 4-1 4-3-2-4-4-4zm15-4c3 0 6 2 7 5-3-1-5-1-8 0 0-2 0-4 1-5z"/>
+         <rect x="65" y="44" width="32" height="3" rx="1.5"/>
+        </g>
+       </svg>
+      </span>
+     </div>
+     <p>அரச வேலைவாய்ப்புகள் • රජයේ රැකියා — Latest Sri Lanka public-sector notices, closing dates &amp; PDFs.</p>
+    </div>
+   </div>
+   <div class="cl-govt-banner-actions">
+    <a href="/government-jobs.html" class="cl-govt-banner-pill">Full Page →</a>
+   </div>
+  </div>
+  <div class="cl-govt-inner">
+   <form id="homeGovtSearchForm" class="cl-govt-fields" role="search" aria-label="Search Sri Lanka government jobs">
+    <label class="cl-govt-query-field"><svg class="cl-govt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr-only">Search government jobs by title or department</span>
+     <input id="homeGovtSearchText" type="search" autocomplete="off" placeholder="Search job title, department or skills" aria-label="Search government jobs by title or department"></label>
+    <label class="cl-govt-district-field"><svg class="cl-govt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span class="sr-only">Filter government jobs by district</span>
+     <select id="homeGovtSearchDistrict" aria-label="Filter government jobs by district"><option value="">All districts</option><option>Ampara</option><option>Anuradhapura</option><option>Badulla</option><option>Batticaloa</option><option>Colombo</option><option>Galle</option><option>Gampaha</option><option>Hambantota</option><option>Jaffna</option><option>Kalutara</option><option>Kandy</option><option>Kegalle</option><option>Kilinochchi</option><option>Kurunegala</option><option>Mannar</option><option>Matale</option><option>Matara</option><option>Monaragala</option><option>Mullaitivu</option><option>Nuwara Eliya</option><option>Polonnaruwa</option><option>Puttalam</option><option>Ratnapura</option><option>Trincomalee</option><option>Vavuniya</option></select></label>
+    <button id="homeGovtSearchButton" type="submit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Search Jobs</button>
+   </form>
+   <div class="cl-govt-meta-bar">
+    <p id="homeGovtMessage" role="status" aria-live="polite">Loading government vacancies...</p>
+    <span class="cl-govt-scroll-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg> Scroll inside to browse all vacancies</span>
+   </div>
+   <div id="homeGovtJobResults" aria-label="Sri Lanka government job listings" aria-busy="true">
+    <article class="cl-govt-placeholder" aria-hidden="true"></article>
+    <article class="cl-govt-placeholder" aria-hidden="true"></article>
+    <article class="cl-govt-placeholder" aria-hidden="true"></article>
+   </div>
+   <div class="cl-govt-footer">
+    <div class="cl-govt-footer-note">
+     <span class="cl-govt-footer-note-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+     <div><strong>Official Sri Lanka Vacancy Guide</strong><small>Always verify deadlines &amp; apply via the linked official government notice.</small></div>
+    </div>
+    <a href="/government-jobs.html" class="cl-govt-footer-cta">View All Government Jobs <span aria-hidden="true">→</span></a>
+   </div>
+  </div>
+ </div>
+ <div id="homeGovtJobModal" class="hidden fixed inset-0 z-[95] bg-slate-950/70 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="homeGovtModalTitle">
+  <div class="max-w-xl mx-auto my-8 bg-white rounded-3xl shadow-2xl overflow-hidden">
+   <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-green-700 p-6 text-white">
+    <div class="flex items-start justify-between gap-3">
+     <div style="min-width:0">
+      <p class="text-xs uppercase tracking-widest font-black text-emerald-100">Sri Lanka Government Vacancy</p>
+      <h3 id="homeGovtModalTitle" class="text-xl sm:text-2xl font-black mt-2 leading-snug">Government Job Details</h3>
+     </div>
+     <button type="button" id="closeHomeGovtModal" class="rounded-full bg-white/15 hover:bg-white/25 px-3 py-2 font-bold shrink-0" aria-label="Close government job details">✕</button>
+    </div>
+   </div>
+   <div id="homeGovtModalBody" class="p-6 space-y-3 text-sm text-slate-700"></div>
+  </div>
  </div>
 </section>
+<script id="cl-govt-jobs-home-script-20261225">
+(function(){
+  'use strict';
+  const SB_URL=(typeof SUPABASE_URL==='string'&&SUPABASE_URL)?SUPABASE_URL:'https://eudzypjjnoiboqzqrlin.supabase.co';
+  const SB_KEY=(typeof SUPABASE_PUBLISHABLE_KEY==='string'&&SUPABASE_PUBLISHABLE_KEY)?SUPABASE_PUBLISHABLE_KEY:'sb_publishable_2Yh_kmsE9Kj5rtcdDmh0Kg_ctV6Aesv';
+  const BUCKET='government-job-pdfs';
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const el=id=>document.getElementById(id);
+  const DEPT_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg>';
+  const DATE_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+  let allGovtRows=[];
+  let activeGovtRows=[];
+
+  function dayInColombo(){
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const get=k=>parts.find(x=>x.type===k).value;
+    return get('year')+'-'+get('month')+'-'+get('day');
+  }
+  function isValidHttps(value){
+    try{const u=new URL(value);return u.protocol==='https:'&&!!u.hostname;}catch{return false;}
+  }
+  function pdfUrl(path){
+    if(!path||!/^[-a-f0-9]+\/[a-zA-Z0-9._/-]+\.pdf$/.test(path))return '';
+    return SB_URL+'/storage/v1/object/public/'+BUCKET+'/'+path;
+  }
+  function makeSafeLink(label,url,light){
+    if(!url||!isValidHttps(url))return '';
+    return '<a class="cl-govt-btn'+(light?' light':'')+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+  }
+  function openGovtModal(jobId){
+    const job=activeGovtRows.find(r=>String(r.id)===String(jobId));
+    const modal=el('homeGovtJobModal');
+    const titleEl=el('homeGovtModalTitle');
+    const bodyEl=el('homeGovtModalBody');
+    if(!job||!modal||!titleEl||!bodyEl)return;
+    const today=dayInColombo();
+    const upcoming=!!(job.opening_date&&job.opening_date>today);
+    titleEl.textContent=job.title||'Government Job';
+    const links=[
+      makeSafeLink('Official Notice ↗',job.official_url,true),
+      makeSafeLink('Official Apply ↗',job.apply_url,false),
+      makeSafeLink('Gazette PDF ↗',pdfUrl(job.gazette_pdf_path),true),
+      makeSafeLink('Application PDF ↗',pdfUrl(job.application_pdf_path),true)
+    ].filter(Boolean).join('');
+    bodyEl.innerHTML=
+      '<div class="flex flex-wrap gap-2">'+
+        '<span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold '+(upcoming?'bg-blue-50 text-blue-700':'bg-emerald-50 text-emerald-800')+'">'+(upcoming?'Upcoming':'Open')+'</span>'+
+        '<span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold bg-emerald-50 text-emerald-800">'+esc(job.district||'All Sri Lanka')+'</span>'+
+      '</div>'+
+      '<p class="font-extrabold text-slate-900 text-base">'+esc(job.department||'')+'</p>'+
+      (job.description?'<p class="leading-relaxed whitespace-pre-wrap">'+esc(job.description)+'</p>':'')+
+      (job.qualifications?'<p class="leading-relaxed whitespace-pre-wrap"><strong>Qualifications:</strong> '+esc(job.qualifications)+'</p>':'')+
+      (job.age_limit?'<p><strong>Age limit:</strong> '+esc(job.age_limit)+'</p>':'')+
+      '<div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-emerald-950 font-bold">'+
+        (job.opening_date?'<div>Opening date: '+esc(job.opening_date)+'</div>':'')+
+        '<div>Closing date: '+esc(job.closing_date||'See official notice')+'</div>'+
+      '</div>'+
+      (links?'<div class="flex flex-wrap gap-2 pt-2">'+links+'</div>':'')+
+      '<p class="text-xs text-slate-500 pt-2 border-t border-slate-100">Clean Lanka is an independent information platform. Always confirm details and apply through the official government channel.</p>';
+    modal.classList.remove('hidden');
+  }
+  function closeGovtModal(){
+    el('homeGovtJobModal')?.classList.add('hidden');
+  }
+  function renderGovtJobs(){
+    const host=el('homeGovtJobResults');
+    const msg=el('homeGovtMessage');
+    if(!host)return;
+    const query=(el('homeGovtSearchText')?.value||'').trim().toLocaleLowerCase();
+    const district=el('homeGovtSearchDistrict')?.value||'';
+    const today=dayInColombo();
+    activeGovtRows=allGovtRows.filter(j=>
+      j&&j.status==='published'&&
+      j.closing_date&&j.closing_date>=today&&
+      (!j.opening_date||j.opening_date<=today)&&
+      (!district||j.district===district||j.district==='All Sri Lanka')&&
+      (!query||[j.title,j.department,j.description,j.qualifications,j.district].join(' ').toLocaleLowerCase().includes(query))
+    );
+    host.setAttribute('aria-busy','false');
+    host.classList.toggle('cl-list-empty',!activeGovtRows.length);
+    if(msg){
+      msg.textContent=activeGovtRows.length+' active government job notice'+(activeGovtRows.length===1?'':'s')+' found.';
+    }
+    if(!activeGovtRows.length){
+      host.innerHTML='<div class="cl-govt-empty">No active government vacancy notices match your search. <a href="/government-jobs.html" style="color:#0f6b3c;font-weight:850;text-decoration:underline">Open Government Jobs page</a></div>';
+      return;
+    }
+    host.innerHTML=activeGovtRows.map(j=>{
+      const upcoming=!!(j.opening_date&&j.opening_date>today);
+      const badge=upcoming?'Upcoming':'Open';
+      const primaryLink=isValidHttps(j.apply_url)?makeSafeLink('Apply ↗',j.apply_url,true):makeSafeLink('Notice ↗',j.official_url,true);
+      const pdfLink=makeSafeLink('PDF ↗',pdfUrl(j.gazette_pdf_path)||pdfUrl(j.application_pdf_path),true);
+      return '<article class="cl-govt-card">'+
+        '<div class="cl-govt-chips"><span class="cl-govt-chip'+(upcoming?' upcoming':'')+'">'+badge+'</span><span class="cl-govt-chip">'+esc(j.district||'All Sri Lanka')+'</span></div>'+
+        '<h3 title="'+esc(j.title||'')+'">'+esc(j.title||'Government Vacancy')+'</h3>'+
+        '<p class="cl-govt-dept">'+DEPT_ICO+'<span>'+esc(j.department||'Sri Lanka Government')+'</span></p>'+
+        '<p class="cl-govt-close">'+DATE_ICO+'Closing: '+esc(j.closing_date)+'</p>'+
+        '<div class="cl-govt-actions">'+
+          '<button type="button" class="cl-govt-btn" data-cl-govt-job="'+esc(j.id)+'">View Details</button>'+
+          primaryLink+
+          pdfLink+
+        '</div>'+
+      '</article>';
+    }).join('');
+  }
+  async function loadHomeGovtJobs(){
+    const msg=el('homeGovtMessage');
+    const host=el('homeGovtJobResults');
+    if(msg)msg.textContent='Loading government vacancies...';
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(SB_URL+'/rest/v1/government_jobs?select=*&order=created_at.desc&limit=150',{
+        method:'GET',
+        headers:{apikey:SB_KEY},
+        credentials:'omit',
+        cache:'no-store',
+        signal:controller.signal
+      });
+      if(!response.ok)throw new Error('Request failed ('+response.status+')');
+      const data=await response.json();
+      allGovtRows=Array.isArray(data)?data:[];
+      renderGovtJobs();
+    }catch(err){
+      if(host){
+        host.setAttribute('aria-busy','false');
+        host.classList.add('cl-list-empty');
+        host.innerHTML='<div class="cl-govt-empty">Could not load notices right now. <a href="/government-jobs.html" style="color:#0f6b3c;font-weight:850;text-decoration:underline">Open Government Jobs page →</a></div>';
+      }
+      if(msg)msg.textContent='Could not load government vacancies right now.';
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+  el('homeGovtSearchForm')?.addEventListener('submit',e=>{e.preventDefault();renderGovtJobs();});
+  el('homeGovtSearchText')?.addEventListener('input',renderGovtJobs);
+  el('homeGovtSearchDistrict')?.addEventListener('change',renderGovtJobs);
+  el('homeGovtJobResults')?.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-cl-govt-job]');
+    if(btn)openGovtModal(btn.dataset.clGovtJob);
+  });
+  el('closeHomeGovtModal')?.addEventListener('click',closeGovtModal);
+  el('homeGovtJobModal')?.addEventListener('click',e=>{if(e.target.id==='homeGovtJobModal')closeGovtModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGovtModal();});
+  loadHomeGovtJobs();
+})();
+</script>
 <section id="homeMarketplace" class="bg-slate-50">
  <div class="cl-market-wrap">
   <div class="cl-market-grid">
