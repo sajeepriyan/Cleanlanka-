@@ -4488,7 +4488,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   <a class="cl-home-brand" href="#top" aria-label="Clean Lanka Home"><img alt="Clean Lanka Sri Lanka leaf logo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcSh7GcRie2m5v1OiH4IUu5lxi4Qmpn6h_Pep3G-39-hWm7AbRMjRiSaW8SsexcB7a_7tX9SAvOol6H691xnReL6mdZRfnbYcd-7BNMTw7Gg4htwndima_BEOAvVMt9HiksX1Ri23atqe1GVO1CKI16GOVKspLITaWrltY2U16g_mM9bw1hqxe2nZo7REvfttd1v1-sltMDGf-rk3tCAAVbMLB9FiHnjPpY0SBgHgnSEQYH5v3C8xoNg"><div><div class="cl-home-brand-name">Clean <span>Lanka</span></div><div class="cl-home-brand-sub">Home Services Marketplace</div></div></a>
   <button id="clHomeAccountName" type="button" class="hidden" aria-label="Open my dashboard" style="align-items:center;gap:8px;border:1px solid #cfe7d8;background:#f0fdf4;color:#0f5132;border-radius:999px;padding:10px 15px;font-weight:900;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="Open my dashboard"><span aria-hidden="true">👤</span><span id="clHomeAccountNameText">My Dashboard</span></button>
   <nav class="cl-home-navlinks" aria-label="Main navigation"><a href="#top">⌂ Home</a><a href="#services-section">Services</a><a href="#homeWorkersHeading">Find Workers</a><a href="#homeJobsHeading">Job Opportunities</a><a href="#clGovernmentJobsHome">Government Jobs</a><a href="#worker-register" onclick="openRegistration('worker');return false;">For Workers</a><a href="#customer-register" onclick="openRegistration('customer');return false;">For Customers</a><button type="button" data-cl-open-live-chat class="font-extrabold text-blue-800" aria-label="Open Live Chat">Live Chat</button><a href="#contact">Contact Us</a></nav>
-  <label class="cl079-language" aria-label="Choose language"><span aria-hidden="true">🌐</span><select id="cl079Language" aria-label="Language"><option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option></select></label><div class="cl-home-nav-actions"><button type="button" class="cl-home-login" onclick="openLoginPage()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="12" cy="8" r="3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2H4Z"/></svg> Login</button></div>
+  <label class="cl079-language" aria-label="Choose language"><span aria-hidden="true">🌐</span><select id="cl079Language" aria-label="Language"><option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option></select></label><div class="cl-home-nav-actions"><button type="button" id="clHeaderRegisterBtn" class="cl-home-register" onclick="openRegistration('choose')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Register</span></button><button type="button" class="cl-home-login" onclick="openLoginPage()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2H4Z"/></svg><span>Login</span></button></div>
  </div>
 </header>
 <p id="clLanguageStatus" class="sr-only" aria-live="polite">English selected</p>
@@ -5926,13 +5926,21 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
           <label class="login-label" for="loginPassword">Password</label>
           <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required class="login-field">
           <div class="login-links"><button id="forgotPasswordButton" type="button">Forgot password?</button><a href="mailto:cleanlankaa@gmail.com?subject=Clean%20Lanka%20login%20help">Forgot email? Contact support</a></div>
-          <button id="loginSubmit" type="submit" class="login-primary-button">Sign In <span class="material-symbols-outlined">arrow_forward</span></button>
+          <button id="loginSubmit" type="submit" class="login-primary-button"><span>Sign In</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
           <p id="loginMessage" class="text-center text-sm" aria-live="polite"></p>
-          <p class="text-center text-sm text-slate-600">New to Clean Lanka?
-            <button type="button" class="font-extrabold text-emerald-800 underline" onclick="closeLoginPage();openRegistration('worker')">Create Worker Account</button>
-            <span class="mx-1">or</span>
-            <button type="button" class="font-extrabold text-blue-800 underline" onclick="closeLoginPage();openRegistration('customer')">Create Customer Account</button>
-          </p>
+          <div class="cl-login-register-box">
+            <p class="cl-login-register-heading"><span>New to Clean Lanka?</span></p>
+            <div class="cl-login-register-grid">
+              <button type="button" class="cl-login-reg-btn worker" onclick="closeLoginPage();openRegistration('worker')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <span>Create Worker Account</span>
+              </button>
+              <button type="button" class="cl-login-reg-btn customer" onclick="closeLoginPage();openRegistration('customer')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                <span>Create Customer Account</span>
+              </button>
+            </div>
+          </div>
         </form>
         <div id="passwordResetPanel" class="login-subpanel hidden">
           <h3>Reset your password</h3><p>Enter your registered email to receive a secure reset link.</p>
@@ -15677,6 +15685,367 @@ body #customerDashboard.cl-member-v3 #customerProfileForm {
   setTimeout(syncCompactHomeButton, 250);
 })();
 </script>
+
+<style id="cl-header-login-polish-20261225">
+/* =========================================================
+   HOMEPAGE HEADER — CLEAN TOP-RIGHT REGISTER + SINGLE-ROW NAV
+   ========================================================= */
+body #clPublicHeader {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+body #clPublicHeader > .cl-home-nav-inner,
+body.cl-auth-home #clPublicHeader > .cl-home-nav-inner {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto !important;
+  grid-template-areas: "brand language actions" "links links links" !important;
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 12px 22px 10px !important;
+  gap: 10px 14px !important;
+  align-items: center !important;
+}
+body.cl-auth-home #clPublicHeader > .cl-home-nav-inner {
+  grid-template-areas: "brand language actions" "account account account" "links links links" !important;
+}
+body #clPublicHeader .cl-home-brand {
+  grid-area: brand !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+body #clPublicHeader .cl-home-brand img {
+  width: 54px !important;
+  height: 54px !important;
+  flex: 0 0 54px !important;
+  object-fit: contain !important;
+}
+body #clPublicHeader .cl-home-brand-name {
+  font-size: clamp(24px, 2.8vw, 34px) !important;
+  line-height: 1.08 !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.03em !important;
+  white-space: nowrap !important;
+}
+body #clPublicHeader .cl-home-brand-sub {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  margin-top: 2px !important;
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+body #clPublicHeader .cl079-language {
+  grid-area: language !important;
+  justify-self: end !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+body #clPublicHeader .cl-home-nav-actions {
+  grid-area: actions !important;
+  justify-self: end !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  gap: 8px !important;
+}
+body #clPublicHeader .cl-home-nav-actions > :is(button, a) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+body #clPublicHeader .cl-home-nav-actions #clHeaderRegisterBtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #059669 !important;
+  color: #ffffff !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.24) !important;
+  cursor: pointer !important;
+}
+body #clPublicHeader .cl-home-nav-actions #clHeaderRegisterBtn:hover {
+  background: #047857 !important;
+}
+body.cl-auth-home #clPublicHeader .cl-home-nav-actions #clHeaderRegisterBtn {
+  display: none !important;
+}
+body #clPublicHeader .cl-home-nav-actions .cl-home-login {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22) !important;
+}
+body #clPublicHeader .cl-home-nav-actions .cl-home-login:hover {
+  background: #1e40af !important;
+}
+
+/* Single Clean Pill Row Below Brand (No Ragged Multi-Line Text Mess) */
+body #clPublicHeader .cl-home-navlinks {
+  grid-area: links !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  border-top: 1px solid #eef2f6 !important;
+  padding: 10px 2px 2px !important;
+  margin: 0 !important;
+}
+body #clPublicHeader .cl-home-navlinks::-webkit-scrollbar {
+  display: none !important;
+}
+/* Hide redundant inline registration links now that top-right Register button is prominent */
+body #clPublicHeader .cl-home-navlinks a[href="#worker-register"],
+body #clPublicHeader .cl-home-navlinks a[href="#customer-register"] {
+  display: none !important;
+}
+body #clPublicHeader .cl-home-navlinks > :is(a, button) {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+body #clPublicHeader .cl-home-navlinks > :is(a, button):hover {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+}
+body #clPublicHeader .cl-home-navlinks > a:first-child {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+  font-weight: 850 !important;
+}
+body #clPublicHeader .cl-home-navlinks > button[data-cl-open-live-chat] {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+
+@media (max-width: 860px) {
+  body #clPublicHeader > .cl-home-nav-inner,
+  body.cl-auth-home #clPublicHeader > .cl-home-nav-inner {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-areas: "brand brand" "language actions" "links links" !important;
+    padding: 10px 12px 8px !important;
+    gap: 8px 8px !important;
+  }
+  body.cl-auth-home #clPublicHeader > .cl-home-nav-inner {
+    grid-template-areas: "brand brand" "language actions" "account account" "links links" !important;
+  }
+  body #clPublicHeader .cl-home-brand {
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+  body #clPublicHeader .cl-home-brand img {
+    width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 44px !important;
+  }
+  body #clPublicHeader .cl-home-brand-name {
+    font-size: 26px !important;
+  }
+  body #clPublicHeader .cl-home-brand-sub {
+    font-size: 11px !important;
+  }
+  body #clPublicHeader .cl079-language {
+    justify-self: start !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    min-width: 0 !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+  body #clPublicHeader .cl-home-nav-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    justify-self: end !important;
+    width: auto !important;
+    gap: 6px !important;
+  }
+  body #clPublicHeader .cl-home-nav-actions > :is(button, a) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+  body #clPublicHeader .cl-home-nav-actions #clHeaderRegisterBtn,
+  body #clPublicHeader .cl-home-nav-actions .cl-home-login {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+    gap: 5px !important;
+  }
+  body #clPublicHeader .cl-home-nav-actions #clHeaderRegisterBtn svg,
+  body #clPublicHeader .cl-home-nav-actions .cl-home-login svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  body #clPublicHeader .cl-home-navlinks {
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    padding: 8px 0 2px !important;
+  }
+  body #clPublicHeader .cl-home-navlinks > :is(a, button) {
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Remove Duplicate Mid-Page Register Now Button inside Trust Card */
+body #homeMarketplace .cl-market-trust.cl080-trust .cl-market-register.cl080-register {
+  display: none !important;
+}
+body #homeMarketplace .cl-market-trust.cl080-trust {
+  padding-bottom: 18px !important;
+}
+
+/* =========================================================
+   LOGIN PAGE — SYMMETRICAL, CLEAN REGISTER CARDS & ALIGNMENT
+   ========================================================= */
+#account-login .login-links {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px 12px !important;
+  margin-top: 4px !important;
+}
+#account-login .cl-login-register-box {
+  margin-top: 18px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+#account-login .cl-login-register-heading {
+  margin: 0 0 11px !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  color: #475569 !important;
+}
+#account-login .cl-login-register-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+#account-login .cl-login-reg-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 68px !important;
+  padding: 11px 10px !important;
+  border-radius: 13px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease !important;
+}
+#account-login .cl-login-reg-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08) !important;
+}
+#account-login .cl-login-reg-btn.worker {
+  background: #f0fdf4 !important;
+  border: 1.5px solid #86efac !important;
+  color: #065f46 !important;
+}
+#account-login .cl-login-reg-btn.worker:hover {
+  background: #dcfce7 !important;
+}
+#account-login .cl-login-reg-btn.customer {
+  background: #eff6ff !important;
+  border: 1.5px solid #93c5fd !important;
+  color: #1e40af !important;
+}
+#account-login .cl-login-reg-btn.customer:hover {
+  background: #dbeafe !important;
+}
+#account-login #emailConfirmationHint {
+  margin-top: 14px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+#account-login .login-bottom-note {
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid #eef2f6 !important;
+  text-align: center !important;
+  font-size: 12.5px !important;
+  color: #475569 !important;
+  line-height: 1.5 !important;
+}
+</style>
+
 
 
 
