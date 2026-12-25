@@ -4889,8 +4889,9 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:11px;align-items:stretch;align-content:start;
   max-height:440px;overflow-y:auto;overflow-x:hidden;
-  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;
-  padding:2px 4px 8px 2px;
+  overscroll-behavior:contain;scrollbar-width:thin;
+  background-color:#ffffff;
+  padding:4px 4px 12px 2px;
 }
 #clGovernmentJobsHome #homeGovtJobResults.cl-list-empty{max-height:none;overflow:visible}
 #clGovernmentJobsHome .cl-govt-card{
@@ -16729,6 +16730,48 @@ body #workerDashboard[data-active-tab="availability"] #workerAvailabilityCard {
 body #workerDashboard[data-active-tab="availability"] .phone-privacy-card {
   order: 2 !important;
   margin-top: 0 !important;
+}
+</style>
+
+<style id="cl-android-gpu-scroll-fix-20261225">
+/* Prevent Android Chrome / Custom Tab GPU tile-corruption noise bands inside scrollable lists */
+body #clPublicHeader {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+main#top .cl-hero::before {
+  animation: none !important;
+  will-change: auto !important;
+  transform: none !important;
+}
+#clGovernmentJobsHome .cl-govt-shell {
+  overflow: visible !important;
+  background: #ffffff !important;
+}
+#clGovernmentJobsHome .cl-govt-banner {
+  border-radius: 21px 21px 0 0 !important;
+}
+@media (max-width: 640px) {
+  #clGovernmentJobsHome .cl-govt-banner {
+    border-radius: 17px 17px 0 0 !important;
+  }
+}
+#clGovernmentJobsHome #homeGovtJobResults,
+#homeMarketplace #homeWorkerResults,
+#homeMarketplace #homeJobResults {
+  scrollbar-gutter: auto !important;
+  background-color: #ffffff !important;
+  -webkit-overflow-scrolling: touch !important;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  isolation: isolate;
+}
+#clGovernmentJobsHome #homeGovtJobResults .cl-govt-card,
+#homeMarketplace #homeWorkerResults > article.cl-directory-card,
+#homeMarketplace #homeJobResults > article {
+  background-color: #ffffff !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
 }
 </style>
 
