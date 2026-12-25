@@ -14172,15 +14172,49 @@ body #adminDashboard.cl-admin-v3 #clAdminMobileBar {
   }
 }
 
+body #adminDashboard.cl-admin-v3 #clAdminMenuToggle,
+body #adminDashboard.cl-admin-v3 #clAdminMenuToggle span {
+  color: #0f172a !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton,
+body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton span {
+  color: #0f172a !important;
+}
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat::before,
+body #adminDashboard.cl-admin-v3 #adminOverview .admin-stat::after {
+  display: none !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminDrawerBackdrop {
+  display: none;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 85 !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(2px) !important;
+}
+body #adminDashboard.cl-admin-v3 #clAdminDrawerBackdrop.is-open {
+  display: block !important;
+}
+
 @media (max-width: 640px) {
   body #adminDashboard.cl-admin-v3 .admin-topbar {
     padding: 8px 12px !important;
     gap: 8px !important;
   }
+  body #adminDashboard.cl-admin-v3 #clAdminMenuToggle {
+    width: 36px !important;
+    padding: 0 !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminMenuToggle span {
+    display: none !important;
+  }
+  body #adminDashboard.cl-admin-v3 #clAdminTopBell {
+    display: none !important;
+  }
   body #adminDashboard.cl-admin-v3 .admin-brand-mark {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
   }
   body #adminDashboard.cl-admin-v3 .admin-brand h1 {
     font-size: 15px !important;
@@ -14192,7 +14226,9 @@ body #adminDashboard.cl-admin-v3 #clAdminMobileBar {
     display: none !important;
   }
   body #adminDashboard.cl-admin-v3 #clAdminHeaderHomeButton {
-    padding: 0 10px !important;
+    width: 36px !important;
+    padding: 0 !important;
+    justify-content: center !important;
   }
   body #adminDashboard.cl-admin-v3 #adminDashboardLogoutButton {
     padding: 0 10px !important;
