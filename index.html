@@ -3873,7 +3873,7 @@ body.cl-auth-home .cl-home-nav-actions .cl-home-login[onclick*="openLoginPage"]{
 
 <link rel="stylesheet" href="/assets/character-motion.css?v=20261120-layerfix">
 <script defer src="/assets/character-motion.js?v=20261110"></script>
-<link rel="stylesheet" href="assets/mobile-job-grid.css?v=20261225-2x2-all">
+<link rel="stylesheet" href="assets/mobile-job-grid.css?v=20261225-2x2-dist">
 
 <style id="cl-job-card-natural-height-20261116">
 /* Cards use their content height even when an adjacent panel is taller. */
@@ -5581,7 +5581,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     body #homeMarketplace #homeWorkerResults{
       grid-template-columns:repeat(2,minmax(0,1fr))!important;
       gap:8px!important;
-      max-height:465px!important;
+      max-height:495px!important;
       padding:2px 2px 8px!important;
     }
     body #homeMarketplace #homeWorkerResults>article.cl-worker-card.cl-worker-compact{
@@ -5590,7 +5590,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-top-row{gap:4px!important;align-items:center!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-card-avatar{display:none!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-chips{gap:4px!important;flex-wrap:wrap!important}
-    body #homeMarketplace #homeWorkerResults .cl-worker-chips>.cl-worker-chip:first-child{display:none!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-chips>.cl-worker-chip:nth-child(2){display:none!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-chip,
     body #homeMarketplace #homeWorkerResults .cl-worker-presence{font-size:10px!important;padding:2px 6px!important;line-height:1.25!important;white-space:nowrap!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-card-info{gap:4px!important;min-width:0!important}
@@ -5598,9 +5598,9 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-skill{gap:4px!important;font-size:11px!important;line-height:1.32!important;overflow:hidden!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-skill svg{width:13px!important;height:13px!important;margin-top:1px!important;flex:none!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-skill>span{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;max-height:2.7em!important;overflow:hidden!important;overflow-wrap:break-word!important;min-width:0!important}
-    body #homeMarketplace #homeWorkerResults .cl-worker-facts{font-size:10.5px!important;line-height:1.28!important;gap:4px!important;flex-wrap:nowrap!important;overflow:hidden!important}
-    body #homeMarketplace #homeWorkerResults .cl-worker-facts>span:first-child{display:none!important}
-    body #homeMarketplace #homeWorkerResults .cl-worker-facts>span:last-child{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts{display:flex!important;flex-direction:column!important;align-items:flex-start!important;font-size:10.5px!important;line-height:1.3!important;gap:3px!important;overflow:hidden!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts>span{display:inline-flex!important;align-items:center!important;gap:4px!important;max-width:100%!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    body #homeMarketplace #homeWorkerResults .cl-worker-facts>span:first-child{display:inline-flex!important;color:#0d6839!important;font-weight:800!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-facts svg{width:12px!important;height:12px!important;flex:none!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-bottom-row{flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding-top:6px!important}
     body #homeMarketplace #homeWorkerResults .cl-worker-bottom-row .cl-worker-price{font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
