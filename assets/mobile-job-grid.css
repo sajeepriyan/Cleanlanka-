@@ -119,7 +119,7 @@
     align-content: start !important;
     gap: 8px !important;
     height: auto !important;
-    max-height: 465px !important;
+    max-height: 495px !important;
     padding: 2px 2px 8px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -155,8 +155,8 @@
     gap: 4px !important;
     flex-wrap: wrap !important;
   }
-  /* Privacy bar above already states Approved; keep district + live presence pills crisp on one clean row. */
-  #homeMarketplace #homeWorkerResults .cl-worker-chips > .cl-worker-chip:first-child {
+  /* Keep Approved + Online/Offline on top row; District is displayed prominently with a location pin below skills. */
+  #homeMarketplace #homeWorkerResults .cl-worker-chips > .cl-worker-chip:nth-child(2) {
     display: none !important;
   }
   #homeMarketplace #homeWorkerResults .cl-worker-chip,
@@ -169,14 +169,14 @@
   #homeMarketplace #homeWorkerResults .cl-worker-card-info {
     display: flex !important;
     flex-direction: column !important;
-    gap: 5px !important;
+    gap: 4px !important;
     min-width: 0 !important;
   }
   #homeMarketplace #homeWorkerResults .cl-worker-name {
     font-size: 13.5px !important;
-    line-height: 1.3 !important;
+    line-height: 1.28 !important;
     height: auto !important;
-    max-height: 2.65em !important;
+    max-height: 2.6em !important;
     margin: 0 !important;
     white-space: normal !important;
     display: -webkit-box !important;
@@ -191,7 +191,7 @@
     align-items: flex-start !important;
     gap: 4px !important;
     font-size: 11.5px !important;
-    line-height: 1.35 !important;
+    line-height: 1.32 !important;
     margin: 0 !important;
     white-space: normal !important;
     overflow: hidden !important;
@@ -206,28 +206,35 @@
     display: -webkit-box !important;
     -webkit-box-orient: vertical !important;
     -webkit-line-clamp: 2 !important;
-    max-height: 2.75em !important;
+    max-height: 2.7em !important;
     overflow: hidden !important;
     overflow-wrap: break-word !important;
     min-width: 0 !important;
   }
   #homeMarketplace #homeWorkerResults .cl-worker-facts {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     font-size: 11px !important;
     line-height: 1.3 !important;
-    gap: 4px !important;
+    gap: 3px !important;
     margin: 0 !important;
-    flex-wrap: nowrap !important;
     overflow: hidden !important;
   }
-  /* District is already shown as a green pill at top; keep experience clean on a single compact line. */
-  #homeMarketplace #homeWorkerResults .cl-worker-facts > span:first-child {
-    display: none !important;
-  }
-  #homeMarketplace #homeWorkerResults .cl-worker-facts > span:last-child {
+  #homeMarketplace #homeWorkerResults .cl-worker-facts > span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+  }
+  #homeMarketplace #homeWorkerResults .cl-worker-facts > span:first-child {
+    display: inline-flex !important;
+    color: #0d6839 !important;
+    font-weight: 800 !important;
   }
   #homeMarketplace #homeWorkerResults .cl-worker-facts svg {
     width: 13px !important;
@@ -251,7 +258,7 @@
   #homeMarketplace #homeWorkerResults .cl-worker-profile-button {
     box-sizing: border-box !important;
     width: 100% !important;
-    min-height: 33px !important;
+    min-height: 32px !important;
     padding: 5px 8px !important;
     font-size: 11.5px !important;
     border-radius: 8px !important;
