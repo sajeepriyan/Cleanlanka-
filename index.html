@@ -8630,9 +8630,9 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     say('workerSearchMessage','Loading approved workers...');
     const {data,error}=await supabaseClient.rpc('get_public_worker_profiles');
     if(error){say('workerSearchMessage','Could not load workers: '+error.message,true);return;}
-    const q=($('workerSearchText')?.value||'').trim().toLowerCase();
+    const q=($('workerSearchText')?.value||'').trim();
     const d=$('workerSearchDistrict')?.value||'';
-    const rows=(data||[]).filter(w=>(!d||w.district===d)&&(!q||String(w.full_name||'').toLowerCase().includes(q)||(w.skills||[]).join(' ').toLowerCase().includes(q)));
+    const rows=(data||[]).filter(w=>(!d||String(w.district||'').toLowerCase()===d.toLowerCase())&&(!q||clMatchesMultilingual([w.full_name,w.skills,w.district],q)));
     const host=$('publicWorkerResults'); if(!host)return;
     if(!rows.length){host.innerHTML='<p class="text-sm text-slate-500">No approved workers match this search yet.</p>';say('workerSearchMessage','Search complete.');return;}
     host.innerHTML=rows.map(w=>`<article class="cl-worker-card"><div class="flex items-start justify-between gap-2"><h3 class="font-black text-emerald-900 text-lg">${esc(w.full_name)}</h3><span class="text-xs rounded-full bg-emerald-100 text-emerald-800 px-2 py-1">Approved</span></div><p class="text-xs font-bold mt-1" data-worker-online="${esc(w.worker_id)}">${onlineWorkerIds.has(String(w.worker_id))?'● Online':'● Offline'}</p><p class="text-sm text-slate-600 mt-1">${esc(w.district||'Sri Lanka')} · ${esc((w.skills||[]).join(', '))}</p><p class="text-sm mt-2">Experience: ${w.experience_years==null?'Not listed':esc(w.experience_years)+' years'} · ${esc(money(w.service_price_lkr))}</p><p class="text-sm mt-2">${w.phone?`📞 <a class="font-bold text-blue-700 underline" href="tel:${esc(w.phone)}">${esc(w.phone)}</a>`:'🔒 Phone private — start a chat to contact this worker.'}</p><div class="mt-3"><button class="cl-action" data-start-chat="${esc(w.worker_id)}">Message Worker</button></div></article>`).join('');
@@ -9140,25 +9140,26 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   // This is a local searchable vocabulary, not a claim that arbitrary text is machine-translated.
   const clSearchConcepts=[
     ['house maid','housemaid','maid','domestic helper','house helper','வீட்டு வேலைக்காரர்','வீட்டு வேலைக்காரி','வீட்டுப் பணியாளர்','வீட்டு உதவியாளர்','ගෘහ සේවිකා','ගෘහ සේවක','ගෙදර වැඩකාරි','ගෙදර සහායක'],
-    ['house driver','home driver','family driver','driver','chauffeur','வீட்டு ஓட்டுநர்','குடும்ப ஓட்டுநர்','சாரதி','රියදුරු','ගෘහ රියදුරු','පවුලේ රියදුරු'],
-    ['house security guard','home security guard','security guard','watchman','guard','வீட்டு பாதுகாப்பு காவலர்','காவலாளி','பாதுகாப்பு காவலர்','ආරක්ෂක නිලධාරී','ආරක්ෂකයා','මුරකරු'],
-    ['house cleaner','home cleaner','cleaner','cleaning','வீட்டை சுத்தம் செய்பவர்','வீட்டு சுத்தம்','துப்புரவு பணியாளர்','පිරිසිදු කරන්නා','ගෘහ පිරිසිදු කිරීම'],
-    ['cook','home cook','house cook','chef','வீட்டு சமையல்காரர்','சமையல்காரர்','சமையல்','ගෘහ කෝකියා','ඉවුම් පිහුම්කරු','කුක්'],
-    ['electrician','electrical repair','வீட்டு மின்சார தொழிலாளர்','மின்சாரப் பணியாளர்','மின்சார நிபுணர்','විදුලි කාර්මික','විදුලි කාර්මිකයා'],
-    ['plumber','plumbing','pipe repair','குழாய் பழுது','குழாய் தொழிலாளர்','குழாய் வேலை','ජලනල කාර්මික','නළ කාර්මික'],
-    ['gardener','garden worker','gardening','தோட்டக்காரர்','தோட்ட வேலை','උයන්පල්ලා','උද්‍යාන සේවක'],
-    ['babysitter','child caregiver','nanny','குழந்தை பராமரிப்பாளர்','குழந்தை கவனிப்பு','ළමා රැකවරණය','ළදරු රැකවරණය'],
-    ['elder caregiver','elderly care','caregiver','முதியோர் பராமரிப்பு','முதியோர் உதவியாளர்','වැඩිහිටි රැකවරණය','වැඩිහිටි උපස්ථායක'],
+    ['driver','driving','drive','driv','house driver','home driver','family driver','van driver','lorry driver','truck driver','bus driver','car driver','heavy vehicle','light vehicle','chauffeur','டிரைவர்','டிரைவிங்','ஓட்டுநர்','வீட்டு ஓட்டுநர்','குடும்ப ஓட்டுநர்','வான் ஓட்டுநர்','லாரி ஓட்டுநர்','சாரதி','வேன் சாரதி','රියදුරු','ගෘහ රියදුරු','පවුලේ රියදුරු','ලොරි රියදුරු','වෑන් රියදුරු'],
+    ['house security guard','home security guard','security guard','security','watchman','guard','வீட்டு பாதுகாப்பு காவலர்','காவலாளி','பாதுகாப்பு காவலர்','பாதுகாப்பு','ආරක්ෂක නිලධාරී','ආරක්ෂකයා','මුරකරු'],
+    ['house cleaner','home cleaner','cleaner','cleaning','clean','housekeeping','வீட்டை சுத்தம் செய்பவர்','வீட்டு சுத்தம்','துப்புரவு பணியாளர்','சுத்தம்','පිරිසිදු කරන්නා','ගෘහ පිරිසිදු කිරීම','පිරිසිදු'],
+    ['cook','cooking','home cook','house cook','chef','catering','baker','சமையல்','வீட்டு சமையல்காரர்','சமையல்காரர்','கூக்','ගෘහ කෝකියා','ඉවුම් පිහුම්කරු','කුක්'],
+    ['electrician','electrical','electric','electrical repair','wiring','wireman','வீட்டு மின்சார தொழிலாளர்','மின்சாரப் பணியாளர்','மின்சார நிபுணர்','மின்சார தொழிலாளர்','எலக்ட்ரீஷியன்','විදුලි කාර්මික','විදුලි කාර්මිකයා','විදුලි වැඩ'],
+    ['plumber','plumbing','plumb','plaming','pluming','pipe repair','water pipe','குழாய் பழுது','குழாய் தொழிலாளர்','குழாய் வேலை','பிளம்பர்','ජලනල කාර්මික','නළ කාර්මික'],
+    ['gardener','garden worker','gardening','garden','landscaping','lawn','grass cutting','tree cutting','தோட்டக்காரர்','தோட்ட வேலை','தோட்டம்','උයන්පල්ලා','උද්‍යාන සේවක','වත්ත'],
+    ['hotel staff','hotel','waiter','waitress','steward','room boy','kitchen helper','hospitality','restaurant','ஹோட்டல்','உணவக ஊழியர்','விடுதி ஊழியர்','හෝටල් සේවක','වේටර්'],
+    ['general worker','helper','labour','labor','handyman','maintenance','odd jobs','பொது தொழிலாளர்','உதவியாளர்','கூலி வேலை','සාමාන්‍ය සේවක','සහායක'],
+    ['babysitter','child caregiver','nanny','elder caregiver','elderly care','caregiver','caregiving','care taker','caretaker','patient care','nursing','குழந்தை பராமரிப்பாளர்','குழந்தை கவனிப்பு','முதியோர் பராமரிப்பு','முதியோர் உதவியாளர்','நோயாளர் பராமரிப்பு','ළමා රැකවරණය','ළදරු රැකවරණය','වැඩිහිටි රැකවරණය','වැඩිහිටි උපස්ථායක'],
     ['car wash','car washer','vehicle cleaning','கார் கழுவுதல்','வாகனம் சுத்தம்','கார் சுத்தம்','වාහන සේදීම','කාර් සේදීම'],
-    ['van driver','lorry driver','truck driver','வான் ஓட்டுநர்','லாரி ஓட்டுநர்','வேன் சாரதி','ලොරි රියදුරු','වෑන් රියදුරු'],
     ['pet care','pet sitter','animal care','cat care','dog care','செல்லப்பிராணி பராமரிப்பு','பூனை பராமரிப்பு','நாய் பராமரிப்பு','සුරතල් සතුන් රැකවරණය','බළලුන් රැකවරණය','සුනඛ රැකවරණය'],
     ['mason','masonry','bricklayer','கொத்தனார்','கட்டிட வேலை','ගඩොල් වැඩකරු','මේසන්'],
-    ['painter','house painter','painting','வீட்டிற்கு பெயிண்ட் அடித்தல்','வண்ணம் பூசுபவர்','පින්තාරුකරු','තීන්ත වැඩ'],
-    ['carpenter','wood worker','தச்சர்','மரவேலை','වඩු කාර්මිකයා','වඩු වැඩ'],
-    ['ac technician','air conditioner repair','aircon technician','குளிரூட்டி பழுது','ஏசி மெக்கானிக்','වායුසමීකරණ කාර්මික'],
+    ['painter','house painter','painting','paint','வீட்டிற்கு பெயிண்ட் அடித்தல்','வண்ணம் பூசுபவர்','පින්තාරුකරු','තීන්ත වැඩ'],
+    ['carpenter','carpentry','wood worker','woodwork','furniture','தச்சர்','மரவேலை','மரச்சாமான்','වඩු කාර්මිකයා','වඩු වැඩ'],
+    ['ac repair','ac technician','ac mechanic','air conditioner','air conditioner repair','aircon','aircon technician','hvac','குளிரூட்டி பழுது','ஏசி மெக்கானிக்','ஏசி பழுது','වායුසමීකරණ කාර්මික'],
     ['washing machine repair','appliance repair','வீட்டு உபகரண பழுது','சலவை இயந்திர பழுது','රෙදි සෝදන යන්ත්‍ර අලුත්වැඩියා'],
     ['iron clothes','ironing','laundry','துணி அயர்ன்','துணி துவைத்தல்','ඇඳුම් මැදීම','රෙදි සේදීම'],
-    ['house sitter','property caretaker','வீட்டு பராமரிப்பாளர்','சொத்து பராமரிப்பாளர்','නිවාස භාරකරු','දේපළ රැකබලාගන්නා']
+    ['house sitter','property caretaker','வீட்டு பராமரிப்பாளர்','சொத்து பராமரிப்பாளர்','නිවාස භාරකරු','දේපළ රැකබලාගන්නා'],
+    ['welder','welding','weld','வெல்டர்','வெல்டிங்','වෙල්ඩින්']
   ];
   function clNormalizeSearch(value){return String(value??'').toLocaleLowerCase().normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\.,;:!?()\[\]{}\"'`~!@#$%^&*_+=<>/\\|–—-]/g,' ').replace(/\s+/g,' ').trim();}
   function clSearchTerms(query){
@@ -9166,15 +9167,18 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     const terms=new Set([q]);
     for(const concept of clSearchConcepts){
       const aliases=concept.map(clNormalizeSearch);
-      if(aliases.some(alias=>alias===q||alias.includes(q)||q.includes(alias))) aliases.forEach(alias=>terms.add(alias));
+      if(aliases.some(alias=>alias===q||(q.length>=3&&(alias.includes(q)||(alias.length>=3&&q.includes(alias)))))) aliases.forEach(alias=>terms.add(alias));
     }
     return [...terms].filter(Boolean);
   }
   function clMatchesMultilingual(values,query){
     const terms=clSearchTerms(query);if(!terms.length)return true;
-    const haystack=' '+clNormalizeSearch((Array.isArray(values)?values:[values]).filter(v=>v!=null).join(' '))+' ';
-    return terms.some(term=>haystack.includes(' '+term+' ')||haystack.includes(term));
+    const flat=(Array.isArray(values)?values:[values]).flat(Infinity).filter(v=>v!=null).join(' ');
+    const haystack=' '+clNormalizeSearch(flat)+' ';
+    return terms.some(term=>term.length<=4?haystack.includes(' '+term):(haystack.includes(' '+term+' ')||haystack.includes(term)));
   }
+  window.clSearchTerms=clSearchTerms;
+  window.clMatchesMultilingual=clMatchesMultilingual;
   function renderHomeWorkers(){
     const q=(homeMarketplaceQuery||$('homeWorkerSearchText')?.value||'').trim();
     const d=$('homeWorkerSearchDistrict')?.value||'';
