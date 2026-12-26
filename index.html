@@ -22,30 +22,23 @@
     return element.isContentEditable || element.matches('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="tel"], input[type="url"], input[type="number"]');
   }
   function keyboardVisible() {
-    if (!touchDevice || !editing) return false;
+    if (!touchDevice) return false;
+    const active = document.activeElement;
+    if (!editing && !isEditor(active)) return false;
     if (navigator.virtualKeyboard?.boundingRect?.height > 0) return true;
     if (viewport && viewport.scale > 1.1) return false;
     const height = viewport?.height || window.innerHeight;
     return baselineHeight - height > Math.max(120, baselineHeight * 0.18);
   }
-  function dismissKeyboard() {
+  function dismissKeyboard(fromNavigation) {
     editing = false;
     keyboardSeen = false;
-    ignoreFocusUntil = Date.now() + 250;
+    if (fromNavigation) ignoreFocusUntil = Date.now() + 120;
     const active = document.activeElement;
-    if (isEditor(active)) active.blur();
-    try { navigator.virtualKeyboard?.hide(); } catch (error) {}
-    // Explicitly give Chrome a non-editable focus target, including when the
-    // old input was removed before the history event and activeElement is body.
-    if (touchDevice && document.body) {
-      const sink = document.createElement('div');
-      sink.tabIndex = -1;
-      sink.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;';
-      document.body.appendChild(sink);
-      sink.focus({preventScroll: true});
-      sink.blur();
-      sink.remove();
+    if (isEditor(active)) {
+      try { active.blur(); } catch (error) {}
     }
+    try { navigator.virtualKeyboard?.hide(); } catch (error) {}
   }
   // Remember the exact current entry, including modal/chat route flags. Do not
   // add history entries when inputs gain focus or the keyboard opens/closes.
@@ -59,22 +52,27 @@
   }
   window.addEventListener('popstate', function (event) {
     const previousEntry = currentEntry;
-    const keyboardOnly = keyboardVisible();
+    const activeEditor = isEditor(document.activeElement);
+    const keyboardOnly = activeEditor && keyboardVisible();
     currentEntry = {state: history.state, url: location.href};
     if (keyboardOnly) {
-      // Chrome has already traversed history. Restore the entry we were editing
-      // before letting any legacy router hide panels or change the screen.
+      // Chrome traversed history while an input was still actively focused with IME open.
       try {
         history.pushState(previousEntry.state, '', previousEntry.url);
         event.stopImmediatePropagation();
       } catch (error) {
         // If restoration is unavailable, still release the IME and let Back run.
       }
+      dismissKeyboard(true);
+      return;
     }
-    dismissKeyboard();
+    if (activeEditor) dismissKeyboard(true);
+    else { editing = false; keyboardSeen = false; }
   }, true);
-  window.addEventListener('pagehide', dismissKeyboard, true);
+  window.addEventListener('pagehide', function () { dismissKeyboard(false); }, true);
   document.addEventListener('pointerdown', function () { ignoreFocusUntil = 0; }, true);
+  document.addEventListener('touchstart', function () { ignoreFocusUntil = 0; }, {capture: true, passive: true});
+  document.addEventListener('keydown', function () { ignoreFocusUntil = 0; }, true);
   document.addEventListener('focusin', function (event) {
     if (!isEditor(event.target)) return;
     if (Date.now() < ignoreFocusUntil) { event.target.blur(); return; }
@@ -83,9 +81,10 @@
   }, true);
   document.addEventListener('focusout', function () {
     queueMicrotask(function () {
-      // Chrome can remove focus before dispatching popstate while the IME is
-      // still visible. Retain that session until its viewport actually expands.
-      if (!isEditor(document.activeElement) && !keyboardSeen) editing = false;
+      if (!isEditor(document.activeElement)) {
+        editing = false;
+        keyboardSeen = false;
+      }
     });
   }, true);
   function updateViewport() {
@@ -97,26 +96,28 @@
       keyboardSeen = false;
       return;
     }
-    if (!editing) baselineHeight = Math.max(baselineHeight, height);
-    const visible = keyboardVisible();
-    if (keyboardSeen && !visible) dismissKeyboard();
-    else keyboardSeen = visible;
+    if (!editing && !isEditor(document.activeElement)) baselineHeight = Math.max(baselineHeight, height);
+    keyboardSeen = keyboardVisible();
   }
   viewport?.addEventListener('resize', updateViewport);
   window.addEventListener('resize', updateViewport);
   document.addEventListener('click', function (event) {
-    if (event.target?.closest?.('#clDashboardHomeButton, #clServiceBack, #clOfficialChatBack, .cl074-back, .cl-tab-back, .login-back-home, .cl-confirm-back, [onclick="closeAdminLoginPage()"], [onclick="closeRegistration()"]')) dismissKeyboard();
+    if (event.target?.closest?.('#clDashboardHomeButton, #clAdminPageBack, #clAdminHeaderHomeButton, #adminDashboardLogoutButton, #workerDashboardLogoutButton, #customerDashboardLogoutButton, .cl-admin-bottombar button, .cl-dash-nav button, #clServiceBack, #clOfficialChatBack, .cl074-back, .cl-tab-back, .login-back-home, .cl-confirm-back, [onclick="closeAdminLoginPage()"], [onclick="closeRegistration()"]')) {
+      dismissKeyboard(false);
+    }
   }, true);
   function watchHiddenInput() {
     new MutationObserver(function () {
       const active = document.activeElement;
-      if (isEditor(active) && (!active.getClientRects().length || getComputedStyle(active).visibility === 'hidden')) dismissKeyboard();
-    }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden']});
+      if (!isEditor(active)) return;
+      if (!active.isConnected || !active.getClientRects().length || getComputedStyle(active).visibility === 'hidden') {
+        dismissKeyboard(false);
+      }
+    }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHiddenInput, {once: true});
   else watchHiddenInput();
 })();
-
 </script>
 
 <!-- Keep the final homepage design from flashing between unfinished CSS states.
@@ -8256,7 +8257,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
         throw new Error('Access denied. This account is not an active Clean Lanka administrator.');
       }
       currentAdminUser=user; currentAdminRole=adminRow.role||''; currentAdminPermissions=adminRow.permissions||{};
-      if(!['main_admin','admin','sub_admin'].includes(currentAdminRole)) { await supabaseClient.auth.signOut(); throw new Error('Access denied. Invalid administrator role.'); }
+      window.clCurrentAdminSignedIn=true;
+      if(!['main_admin','admin','sub_admin'].includes(currentAdminRole)) { window.clCurrentAdminSignedIn=false; await supabaseClient.auth.signOut(); throw new Error('Access denied. Invalid administrator role.'); }
       document.body.classList.remove('admin-login-mode','login-page-mode','registration-mode','worker-dashboard-mode','customer-dashboard-mode');
       document.getElementById('admin-login').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
@@ -8531,7 +8533,12 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     }
     document.body.classList.remove('worker-dashboard-mode','customer-dashboard-mode','login-page-mode','admin-login-mode','admin-dashboard-mode');
     currentAdminUser=null; currentAdminRole=''; currentAdminPermissions={}; adminWorkerCache=[];
+    window.clCurrentAdminSignedIn=false;
+    window.clCurrentUser=null;
+    window.cleanLankaHistoryDashboardRole=null;
     activeCustomerUserId = null;
+    window.clClearAdminReturn?.();
+    window.clCloseAdminDrawer?.();
     document.getElementById('logoutButton').classList.add('hidden');
     document.getElementById('manageEmailButton').classList.add('hidden');
     document.getElementById('emailSettingsPanel').classList.add('hidden');
@@ -8546,6 +8553,10 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     document.getElementById('registration-screen').classList.add('hidden');
     const passwordField=document.getElementById('loginPassword');
     if(passwordField)passwordField.value='';
+    try {
+      const nextUrl = /^\/admin\/?$/.test(window.location.pathname) ? '/' : (window.location.pathname + window.location.search);
+      window.history.replaceState(window.cleanLankaCaptureView ? window.cleanLankaCaptureView() : null, '', nextUrl);
+    } catch (e) {}
     showMessage(message, 'You have signed out successfully.');
     window.scrollTo({top:0,left:0,behavior:'auto'});
   }
@@ -8843,6 +8854,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     conversationRefreshTimer=setInterval(()=>{
       const dashboard=document.getElementById(role==='customer'?'customerDashboard':'workerDashboard');
       if(!dashboard||dashboard.classList.contains('hidden'))return;
+      const host=$(role+'ConversationList');
+      if(host && host.contains(document.activeElement))return;
       loadConversations(role).catch(error=>console.warn('Conversation list refresh failed:',error));
     },7000);
   }
@@ -9431,6 +9444,11 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   }
 
   function closeTopmostPanel() {
+    const adminDash = document.getElementById('adminDashboard');
+    if (adminDash && adminDash.classList.contains('cl-drawer-open')) {
+      window.clCloseAdminDrawer?.();
+      return true;
+    }
     const customerChat = document.getElementById('customerChatWindow');
     if (customerChat && !customerChat.classList.contains('hidden')) {
       customerChat.classList.add('hidden');
@@ -9445,6 +9463,22 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     if (workerModal && !workerModal.classList.contains('hidden')) {
       workerModal.classList.add('hidden');
       return true;
+    }
+    const govtModal = document.getElementById('homeGovtJobModal');
+    if (govtModal && !govtModal.classList.contains('hidden')) {
+      govtModal.classList.add('hidden');
+      return true;
+    }
+    if (document.body.classList.contains('admin-dashboard-mode') && adminDash) {
+      const curPage = adminDash.dataset.clAdminPage || 'overview';
+      if (curPage === 'workerprofile' && typeof adminDash._clGoAdminPage === 'function') {
+        adminDash._clGoAdminPage('workers');
+        return true;
+      }
+      if (curPage === 'customerprofile' && typeof adminDash._clGoAdminPage === 'function') {
+        adminDash._clGoAdminPage('customers');
+        return true;
+      }
     }
     const detail = document.getElementById('adminWorkerDetail');
     if (detail && !detail.classList.contains('hidden')) {
@@ -9551,10 +9585,24 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   }
   function cleanLankaRestoreView(state){
     if(!state||!state.cleanLankaView)return false;
+    const classes=state.bodyClasses||[];
+    const wantsAdmin=classes.includes('admin-dashboard-mode');
+    const wantsMember=classes.includes('worker-dashboard-mode')||classes.includes('customer-dashboard-mode');
+    if(wantsAdmin && !window.clCurrentAdminSignedIn){
+      returnToPublicHome();
+      window.clClearAdminReturn?.();
+      try{window.history.replaceState(cleanLankaCaptureView(),'','');}catch(e){}
+      return true;
+    }
+    if(wantsMember && !window.clCurrentUser){
+      returnToPublicHome();
+      try{window.history.replaceState(cleanLankaCaptureView(),'','');}catch(e){}
+      return true;
+    }
     const managed=['login-page-mode','registration-mode','admin-login-mode','worker-dashboard-mode',
       'customer-dashboard-mode','admin-dashboard-mode','password-recovery-mode','cl-service-page-mode'];
     managed.forEach(c=>document.body.classList.remove(c));
-    (state.bodyClasses||[]).forEach(c=>document.body.classList.add(c));
+    classes.forEach(c=>document.body.classList.add(c));
     Object.keys(state.visible||{}).forEach(id=>{
       const el=document.getElementById(id);
       if(el)el.classList.toggle('hidden',!state.visible[id]);
@@ -9664,11 +9712,31 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
  if(!homeButton||!dashboard||!login)return;
  if(oldButton)oldButton.remove();
  let visited=false;
- async function detectAdminSession(){try{const client=window.supabaseClient;if(!client)return;const {data}=await client.auth.getUser();if(!data?.user)return;const {data:row}=await client.from('admins').select('role,is_active').eq('user_id',data.user.id).maybeSingle();if(row?.is_active&&['main_admin','admin','sub_admin'].includes(row.role)&&document.body.classList.contains('admin-dashboard-mode')){visited=true;update();}}catch(e){console.warn('Admin return session check unavailable',e);}}
+ function clearAdminReturn(){
+  visited=false;
+  homeButton.dataset.clAdminReturn='false';
+  update();
+ }
+ window.clClearAdminReturn=clearAdminReturn;
+ async function detectAdminSession(){
+  try{
+   const client=window.supabaseClient;
+   if(!client){visited=false;update();return;}
+   const {data}=await client.auth.getUser();
+   if(!data?.user){visited=false;window.clCurrentAdminSignedIn=false;update();return;}
+   const {data:row}=await client.from('admins').select('role,is_active').eq('user_id',data.user.id).maybeSingle();
+   if(row?.is_active&&['main_admin','admin','sub_admin'].includes(row.role)){
+    window.clCurrentAdminSignedIn=true;
+    if(document.body.classList.contains('admin-dashboard-mode')){visited=true;update();}
+   }else{
+    visited=false;window.clCurrentAdminSignedIn=false;update();
+   }
+  }catch(e){console.warn('Admin return session check unavailable',e);}
+ }
  const isHome=()=>!['admin-dashboard-mode','admin-login-mode','worker-dashboard-mode','customer-dashboard-mode','registration-mode','login-page-mode','password-recovery-mode'].some(c=>document.body.classList.contains(c));
  function update(){
    if(document.body.classList.contains('admin-dashboard-mode'))visited=true;
-   const returnMode=visited&&isHome();
+   const returnMode=visited&&window.clCurrentAdminSignedIn!==false&&isHome();
    homeButton.dataset.clAdminReturn=returnMode?'true':'false';
    homeButton.textContent=returnMode?'← Admin Dashboard':'← Home Page';
    homeButton.setAttribute('aria-label',returnMode?'Return to Admin Dashboard':'Return to Home Page');
@@ -9693,10 +9761,16 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   e.stopImmediatePropagation();
   homeButton.disabled=true;
   returnAdmin().catch(()=>{
+   clearAdminReturn();
    if(typeof window.openAdminLoginPage==='function')window.openAdminLoginPage();
    else window.location.href='/admin';
   }).finally(()=>{homeButton.disabled=false;update()});
  },true);
+ document.getElementById('adminDashboardLogoutButton')?.addEventListener('click',clearAdminReturn,true);
+ window.supabaseClient?.auth?.onAuthStateChange?.((event,session)=>{
+  window.clCurrentUser=session?.user||null;
+  if(event==='SIGNED_OUT'||!session?.user){window.clCurrentAdminSignedIn=false;clearAdminReturn();}
+ });
  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:['class']});
  update();
  detectAdminSession();
@@ -11078,7 +11152,15 @@ document.addEventListener('DOMContentLoaded',function(){
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('cl-admin-nav-selected',a.dataset.clAdminTarget===navActive));
   window.clAdminSyncShellState?.(page,navActive);
   window.clCloseAdminDrawer?.();
-  root.scrollTop=0;
+  const resetAdminScroll=()=>{
+   try{window.scrollTo({top:0,left:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
+   if(document.documentElement)document.documentElement.scrollTop=0;
+   if(document.body)document.body.scrollTop=0;
+   root.scrollTop=0;
+   if(main)main.scrollTop=0;
+  };
+  resetAdminScroll();
+  requestAnimationFrame(resetAdminScroll);
  }
  root._clGoAdminPage=go;
  root._clRegisterAdminPage=function(key,label,el,linkEl){
