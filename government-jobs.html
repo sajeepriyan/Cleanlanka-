@@ -683,7 +683,8 @@ body.cl-government-admin-mode .topnav #backAdmin{background:#fff;color:var(--bra
 .apply-box-lines{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;color:#14532d}
 .apply-box-lines li{background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
 .apply-box-lines a{color:#0b5ed7;font-weight:800;text-decoration:underline}
-.apply-box-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.apply-box-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.apply-box-actions .btn{width:100%;min-height:42px;justify-content:center}
 </style>
 </head>
 <body>
@@ -901,19 +902,28 @@ function extractApplyInstructions(job,langCode){
   }
   return collected;
 }
-function makeLink(name,url,variant){
+function safePdfFilename(title,suffix){
+  const base=String(title||'Clean-Lanka-Government-Job').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'Government-Job';
+  return base+'-'+suffix+'.pdf';
+}
+function makeLink(name,url,variant,downloadName){
   if(!url||!isValidHttps(url))return null;
   const a=document.createElement('a');
   a.className='btn sm'+(variant?' '+variant:'');
   a.textContent=name;
   a.href=url;
-  a.target='_blank';
+  if(downloadName){
+    a.setAttribute('download',downloadName);
+  }else{
+    a.target='_blank';
+  }
   a.rel='noopener noreferrer';
   return a;
 }
-function pdfUrl(path){
+function pdfUrl(path,downloadName){
   if(!path||!/^[-a-f0-9]+\/[a-zA-Z0-9._/-]+\.pdf$/.test(path))return '';
-  return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  const base=sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  return downloadName?(base+'?download='+encodeURIComponent(downloadName)):base;
 }
 function setMsg(id,msg,bad){
   const node=el(id);
@@ -1121,8 +1131,10 @@ function openJobModal(job,preferredLang){
   }
 
   const applyTarget=resolveApplyUrl(job);
-  const appPdfUrl=pdfUrl(job.application_pdf_path);
-  const gazPdfUrl=pdfUrl(job.gazette_pdf_path);
+  const gazName=safePdfFilename(job.title,'Gazette');
+  const appName=safePdfFilename(job.title,'Application-Form');
+  const gazPdfUrl=pdfUrl(job.gazette_pdf_path,gazName);
+  const appPdfUrl=pdfUrl(job.application_pdf_path,appName);
   const applyLines=extractApplyInstructions(job,lang);
   const applyBox=document.createElement('div');
   applyBox.className='apply-box';
@@ -1144,30 +1156,22 @@ function openJobModal(job,preferredLang){
   const boxActions=document.createElement('div');
   boxActions.className='apply-box-actions';
   if(applyTarget){
-    const primary=makeLink('Official Apply / Portal ↗',applyTarget,'');
+    const primary=makeLink('Official Apply ↗',applyTarget,'');
     if(primary)boxActions.appendChild(primary);
   }
-  if(appPdfUrl){
-    const pdfBtn=makeLink('📄 Application Form PDF ↗',appPdfUrl,applyTarget?'light':'');
-    if(pdfBtn)boxActions.appendChild(pdfBtn);
-  }
   if(gazPdfUrl){
-    const gazBtn=makeLink('📄 Gazette / Notice PDF ↗',gazPdfUrl,'light');
+    const gazBtn=makeLink('📄 Gazette Form (Download PDF)',gazPdfUrl,'light',gazName);
     if(gazBtn)boxActions.appendChild(gazBtn);
+  }
+  if(appPdfUrl){
+    const pdfBtn=makeLink('📥 Application (Download Form)',appPdfUrl,applyTarget?'light':'',appName);
+    if(pdfBtn)boxActions.appendChild(pdfBtn);
   }
   if(boxActions.children.length)applyBox.appendChild(boxActions);
   if(applyLines.length||boxActions.children.length)body.appendChild(applyBox);
 
   const foot=el('modalFoot');
   foot.replaceChildren();
-  if(applyTarget){
-    const applyBtn=makeLink('Official Apply / Notice ↗',applyTarget,'');
-    if(applyBtn)foot.appendChild(applyBtn);
-  }
-  [['📄 Application PDF',job.application_pdf_path],['📄 Gazette PDF',job.gazette_pdf_path]].forEach(([lbl,path])=>{
-    const link=makeLink(lbl,pdfUrl(path),!applyTarget&&lbl.includes('Application')?'':'light');
-    if(link)foot.appendChild(link);
-  });
   const shareBtn=document.createElement('button');
   shareBtn.type='button';
   shareBtn.className='btn sm ghost';
@@ -1276,7 +1280,7 @@ function mkCard(job,admin){
     card.appendChild(bodySlot);
   }
 
-  // Actions
+  // Actions — uniform View Full Details on outer cards; Official Apply & PDF downloads live inside View Full Details.
   const buttons=document.createElement('div');
   buttons.className='actions';
 
@@ -1286,17 +1290,6 @@ function mkCard(job,admin){
   viewBtn.textContent='View Full Details';
   viewBtn.onclick=()=>openJobModal(job,cardLang);
   buttons.appendChild(viewBtn);
-
-  [['Application PDF',job.application_pdf_path],['Gazette PDF',job.gazette_pdf_path]].forEach(([name,path])=>{
-    const link=makeLink('📄 '+name,pdfUrl(path),'light');
-    if(link)buttons.appendChild(link);
-  });
-
-  const resolvedApply=resolveApplyUrl(job);
-  if(resolvedApply){
-    const apply=makeLink('Apply ↗',resolvedApply,'light');
-    if(apply)buttons.appendChild(apply);
-  }
 
   const shareBtn=document.createElement('button');
   shareBtn.type='button';
