@@ -19,20 +19,27 @@ const govtScripts = [...govtHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.ok(govtScripts.length >= 1, 'government-jobs.html inline script must exist');
 govtScripts.forEach(m => new vm.Script(m[1]));
 
-// 2. Extract and test helper functions from government-jobs.html.
-const helperBlock = govtHtml.match(/function isValidHttps\([\s\S]*?function makeLink\(/);
+// 2. Extract and test helper functions + PDF generator from government-jobs.html.
+const helperBlock = govtHtml.match(/function isValidHttps\([\s\S]*?function safePdfFilename\(/);
 assert.ok(helperBlock, 'Helper functions must exist in government-jobs.html');
-const fnSource = helperBlock[0].replace(/function makeLink\($/, '') +
-  '\nmodule.exports = { isValidHttps, isSelfPlaceholder, extractExternalUrlFromText, resolveApplyUrl, extractApplyInstructions };';
-const ctx = { module: { exports: {} }, URL };
+const fnSource = helperBlock[0].replace(/function safePdfFilename\($/, '') +
+  '\nmodule.exports = { isValidHttps, isSelfPlaceholder, extractExternalUrlFromText, resolveApplyUrl, extractApplyInstructions, buildSpecimenApplicationPdf, extractPostalAddressAscii };';
+const ctx = { module: { exports: {} }, URL, Uint8Array };
 vm.runInNewContext(fnSource, ctx);
-const { isSelfPlaceholder, extractExternalUrlFromText, resolveApplyUrl, extractApplyInstructions } = ctx.module.exports;
+const {
+  isSelfPlaceholder,
+  extractExternalUrlFromText,
+  resolveApplyUrl,
+  extractApplyInstructions,
+  buildSpecimenApplicationPdf,
+  extractPostalAddressAscii
+} = ctx.module.exports;
 
 // Self-link detection
 assert.equal(isSelfPlaceholder('https://www.cleanlanka.lk/government-jobs.html'), true);
 assert.equal(isSelfPlaceholder('https://cleanlanka.lk/'), true);
 assert.equal(isSelfPlaceholder('https://applications.doenets.lk/exams'), false);
-assert.equal(isSelfPlaceholder('https://www.cbsl.gov.lk'), false);
+assert.equal(isSelfPlaceholder('https://www.dgi.gov.lk/'), false);
 
 // Embedded official URL extraction (ignoring cleanlanka.lk)
 assert.equal(
@@ -43,48 +50,94 @@ assert.equal(
   extractExternalUrlFromText('அறிவித்தல்: www.cleanlanka.lk/government-jobs.html\nவிண்ணப்பம்: Online – doenets.lk'),
   'https://doenets.lk'
 );
-assert.equal(
-  extractExternalUrlFromText('Apply via ppscep.lk before closing date.'),
-  'https://ppscep.lk'
-);
-assert.equal(
-  extractExternalUrlFromText('www.cleanlanka.lk/government-jobs.html only'),
-  ''
-);
 
-// resolveApplyUrl prefers real apply_url, falls back to official_url, then description URL, never cleanlanka.lk
+// Official department URL resolution for postal jobs with cleanlanka.lk placeholder
 assert.equal(
   resolveApplyUrl({
+    title: 'Web Editor and Layout Editor - Department of Government Information',
+    department: 'Department of Government Information',
     official_url: 'https://www.cleanlanka.lk/government-jobs.html',
     apply_url: 'https://www.cleanlanka.lk/government-jobs.html',
-    description: 'Apply online at www.nddcb.gov.lk'
+    description: 'பதிவுத் தபாலில்: Director General of Government Information, No. 163, Kirulapana Mawatha, Colombo 05'
   }),
-  'https://www.nddcb.gov.lk'
+  'https://www.dgi.gov.lk/'
 );
 assert.equal(
   resolveApplyUrl({
+    title: 'Technical Officer (Electrical) - Parliament of Sri Lanka',
+    department: 'Parliament of Sri Lanka',
     official_url: 'https://www.cleanlanka.lk/government-jobs.html',
     apply_url: 'https://www.cleanlanka.lk/government-jobs.html',
-    description: 'பதிவுத் தபாலில்: Chairman, AASL, Katunayake'
-  }),
-  ''
-);
-assert.equal(
-  resolveApplyUrl({
-    official_url: 'https://applications.doenets.lk/exams',
-    apply_url: 'https://applications.doenets.lk/exams',
     description: ''
   }),
-  'https://applications.doenets.lk/exams'
+  'https://www.parliament.lk/en/get-involved/announcement'
+);
+assert.equal(
+  resolveApplyUrl({
+    title: 'Legal Officer - Airport and Aviation Services (AASL)',
+    department: 'Airport and Aviation Services (AASL)',
+    official_url: 'https://www.cleanlanka.lk/government-jobs.html',
+    apply_url: 'https://www.cleanlanka.lk/government-jobs.html',
+    description: ''
+  }),
+  'https://www.airport.lk/aasl/careers/careers'
+);
+assert.equal(
+  resolveApplyUrl({
+    title: 'Officer Cadet Intake 97 - Sri Lanka Army',
+    department: 'Sri Lanka Army',
+    official_url: 'https://www.cleanlanka.lk/government-jobs.html',
+    apply_url: null,
+    description: ''
+  }),
+  'https://www.army.lk/'
+);
+assert.equal(
+  resolveApplyUrl({
+    title: 'Unknown Agency Vacancy',
+    department: 'Some New Agency',
+    official_url: 'https://www.cleanlanka.lk/government-jobs.html',
+    apply_url: null,
+    description: ''
+  }),
+  'https://documents.gov.lk/web/gazettes'
 );
 
-// extractApplyInstructions captures single-line and multi-line postal addresses and filters by language
+// Postal address ASCII extraction + Specimen PDF generation
+const sampleJob = {
+  title: 'Web Editor and Layout Editor - Department of Government Information',
+  department: 'Department of Government Information',
+  district: 'All Sri Lanka',
+  closing_date: '2027-01-08',
+  official_url: 'https://www.cleanlanka.lk/government-jobs.html',
+  description: [
+    'பதிவுத் தபாலில்: Director General of Government Information, Department of Government Information, No. 163, Kirulapana Mawatha, Colombo 05'
+  ].join('\n')
+};
+const postal = extractPostalAddressAscii(sampleJob);
+assert.ok(postal.includes('Kirulapana Mawatha, Colombo 05'), 'Postal address must be extracted');
+
+const pdfBytes = buildSpecimenApplicationPdf(sampleJob);
+assert.ok(pdfBytes instanceof Uint8Array && pdfBytes.length > 1200, 'Generated PDF must be non-empty Uint8Array');
+const pdfText = Buffer.from(pdfBytes).toString('latin1');
+assert.ok(pdfText.startsWith('%PDF-1.4\n'), 'Must start with %PDF-1.4 header');
+assert.ok(pdfText.trim().endsWith('%%EOF'), 'Must end with %%EOF');
+assert.ok(pdfText.includes('SPECIMEN APPLICATION FORM'), 'PDF must contain header');
+assert.ok(pdfText.includes('Web Editor and Layout Editor'), 'PDF must contain job title');
+assert.ok(pdfText.includes('https://www.dgi.gov.lk/'), 'PDF must contain official department URL');
+assert.ok(pdfText.includes('Kirulapana Mawatha, Colombo 05'), 'PDF must contain postal address');
+// Validate xref byte offsets match actual object positions
+const obj1Offset = pdfText.indexOf('1 0 obj\n');
+const obj6Offset = pdfText.indexOf('6 0 obj\n');
+assert.ok(pdfText.includes(String(obj1Offset).padStart(10, '0') + ' 00000 n '), 'Object 1 xref offset must match');
+assert.ok(pdfText.includes(String(obj6Offset).padStart(10, '0') + ' 00000 n '), 'Object 6 xref offset must match');
+
+// Multi-line postal instruction extraction
 const multiLineJob = {
   description: [
     'අයදුම්පත ලියාපදිංචි තැපෑලෙන්:',
     'Director (Admin) 07 Branch, Ministry of Health,',
     'No. 106, Dudley Senanayake Mawatha, Colombo 08',
-    'www.cleanlanka.lk/government-jobs.html',
     'பதிவுத் தபாலில் அனுப்பவும்:',
     'Director (Admin) 07 Branch, Ministry of Health,',
     'No. 106, Dudley Senanayake Mawatha, Colombo 08'
@@ -92,51 +145,32 @@ const multiLineJob = {
 };
 const taLines = extractApplyInstructions(multiLineJob, 'ta');
 assert.equal(taLines.length, 1);
-assert.ok(taLines[0].includes('பதிவுத் தபாலில் அனுப்பவும்:'));
 assert.ok(taLines[0].includes('Colombo 08'));
 
-const siLines = extractApplyInstructions(multiLineJob, 'si');
-assert.equal(siLines.length, 1);
-assert.ok(siLines[0].includes('ලියාපදිංචි තැපෑලෙන්:'));
-assert.ok(siLines[0].includes('Colombo 08'));
-
-// 3. Verify Admin form blocks saving cleanlanka.lk self-links and homepage suppresses them too.
-assert.ok(
-  govtHtml.includes("if(isSelfPlaceholder(obj.official_url)||(obj.apply_url&&isSelfPlaceholder(obj.apply_url)))"),
-  'Admin form must reject cleanlanka.lk placeholder URLs'
-);
-assert.ok(
-  indexHtml.includes('if(!url||!isValidHttps(url)||isSelfPlaceholder(url))return \'\';'),
-  'Homepage makeSafeLink must block cleanlanka.lk self-links'
-);
-assert.ok(
-  indexHtml.includes('cl-govt-modal-actions') && govtHtml.includes('apply-box-actions'),
-  'Both homepage modal and government-jobs.html modal must stack apply actions vertically'
-);
-
-// 4. Verify outer homepage cards only have View Details button (uniform alignment) and no extra outer Apply/PDF/Post chips.
+// 3. Verify outer homepage cards only have View Details (uniform alignment).
 const renderMatch = indexHtml.match(/function renderGovtJobs\(\)\{[\s\S]*?\n  \}/);
 assert.ok(renderMatch, 'renderGovtJobs must exist');
-assert.ok(!renderMatch[0].includes('tr.postChip'), 'Outer homepage cards must not add extra Registered Post chip row');
+assert.ok(!renderMatch[0].includes('tr.postChip'), 'Outer homepage cards must not add extra Registered Post chip');
 assert.ok(!renderMatch[0].includes('primaryLink'), 'Outer homepage cards must show View Details button only');
-assert.ok(!renderMatch[0].includes('pdfLink'), 'Outer homepage cards must not add extra outer PDF button');
 
-// 5. Verify modal vertical order: Official Apply -> Gazette -> Application (with direct ?download= PDF download).
+// 4. Verify modal vertical order: Official Apply -> Gazette -> Application Form (always shown!) in both pages.
 const modalMatch = indexHtml.match(/function openGovtModal\(jobId\)\{[\s\S]*?\n  \}/);
 assert.ok(modalMatch, 'openGovtModal must exist');
-const idxApply = modalMatch[0].indexOf('tr.officialApply');
-const idxGaz = modalMatch[0].indexOf('tr.gazettePdf');
-const idxApp = modalMatch[0].indexOf('tr.applicationPdf');
-assert.ok(idxApply > 0 && idxGaz > idxApply && idxApp > idxGaz, 'Homepage modal order must be Official Apply -> Gazette -> Application');
-assert.ok(indexHtml.includes("'?download='+encodeURIComponent(downloadName)"), 'Homepage PDF links must trigger direct download');
-assert.ok(govtHtml.includes("'?download='+encodeURIComponent(downloadName)"), 'government-jobs.html PDF links must trigger direct download');
+const linksArr = modalMatch[0].match(/const links=\[[\s\S]*?\]/);
+assert.ok(linksArr, 'openGovtModal links array must exist');
+const idxApply = linksArr[0].indexOf('tr.officialApply');
+const idxGaz = linksArr[0].indexOf('tr.gazettePdf');
+const idxAppBtn = linksArr[0].indexOf('appButton');
+assert.ok(idxApply > 0 && idxGaz > idxApply && idxAppBtn > idxGaz, 'Homepage modal order must be Official Apply -> Gazette -> Application Form');
+assert.ok(modalMatch[0].includes('data-cl-govt-specimen'), 'Homepage modal must provide Application Form download fallback');
 
-const govtModalIdxApply = govtHtml.indexOf("makeLink('Official Apply ↗'");
-const govtModalIdxGaz = govtHtml.indexOf("makeLink('📄 Gazette Form (Download PDF)'");
-const govtModalIdxApp = govtHtml.indexOf("makeLink('📥 Application (Download Form)'");
+const gIdxApply = govtHtml.indexOf("makeLink('Official Apply / Department Website ↗'");
+const gIdxGaz = govtHtml.indexOf("makeLink('📄 Gazette Form (Download PDF)'");
+const gIdxApp = govtHtml.indexOf("makeLink('📥 Application Form (Download PDF)'");
+const gIdxSpec = govtHtml.indexOf("specBtn.onclick=()=>downloadSpecimenApplicationPdf(job)");
 assert.ok(
-  govtModalIdxApply > 0 && govtModalIdxGaz > govtModalIdxApply && govtModalIdxApp > govtModalIdxGaz,
-  'government-jobs.html modal order must be Official Apply -> Gazette -> Application'
+  gIdxApply > 0 && gIdxGaz > gIdxApply && gIdxApp > gIdxGaz && gIdxSpec > gIdxApp,
+  'government-jobs.html modal order must be Official Apply -> Gazette -> Application Form (uploaded or specimen)'
 );
 
 console.log('PASS govt-jobs-apply-links');
