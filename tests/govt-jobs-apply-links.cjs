@@ -110,8 +110,33 @@ assert.ok(
   'Homepage makeSafeLink must block cleanlanka.lk self-links'
 );
 assert.ok(
-  indexHtml.includes('howToApply:') && govtHtml.includes('apply-box'),
-  'Both homepage modal and government-jobs.html modal must render How to Apply box'
+  indexHtml.includes('cl-govt-modal-actions') && govtHtml.includes('apply-box-actions'),
+  'Both homepage modal and government-jobs.html modal must stack apply actions vertically'
+);
+
+// 4. Verify outer homepage cards only have View Details button (uniform alignment) and no extra outer Apply/PDF/Post chips.
+const renderMatch = indexHtml.match(/function renderGovtJobs\(\)\{[\s\S]*?\n  \}/);
+assert.ok(renderMatch, 'renderGovtJobs must exist');
+assert.ok(!renderMatch[0].includes('tr.postChip'), 'Outer homepage cards must not add extra Registered Post chip row');
+assert.ok(!renderMatch[0].includes('primaryLink'), 'Outer homepage cards must show View Details button only');
+assert.ok(!renderMatch[0].includes('pdfLink'), 'Outer homepage cards must not add extra outer PDF button');
+
+// 5. Verify modal vertical order: Official Apply -> Gazette -> Application (with direct ?download= PDF download).
+const modalMatch = indexHtml.match(/function openGovtModal\(jobId\)\{[\s\S]*?\n  \}/);
+assert.ok(modalMatch, 'openGovtModal must exist');
+const idxApply = modalMatch[0].indexOf('tr.officialApply');
+const idxGaz = modalMatch[0].indexOf('tr.gazettePdf');
+const idxApp = modalMatch[0].indexOf('tr.applicationPdf');
+assert.ok(idxApply > 0 && idxGaz > idxApply && idxApp > idxGaz, 'Homepage modal order must be Official Apply -> Gazette -> Application');
+assert.ok(indexHtml.includes("'?download='+encodeURIComponent(downloadName)"), 'Homepage PDF links must trigger direct download');
+assert.ok(govtHtml.includes("'?download='+encodeURIComponent(downloadName)"), 'government-jobs.html PDF links must trigger direct download');
+
+const govtModalIdxApply = govtHtml.indexOf("makeLink('Official Apply ↗'");
+const govtModalIdxGaz = govtHtml.indexOf("makeLink('📄 Gazette Form (Download PDF)'");
+const govtModalIdxApp = govtHtml.indexOf("makeLink('📥 Application (Download Form)'");
+assert.ok(
+  govtModalIdxApply > 0 && govtModalIdxGaz > govtModalIdxApply && govtModalIdxApp > govtModalIdxGaz,
+  'government-jobs.html modal order must be Official Apply -> Gazette -> Application'
 );
 
 console.log('PASS govt-jobs-apply-links');
