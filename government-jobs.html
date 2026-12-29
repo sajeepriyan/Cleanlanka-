@@ -869,11 +869,186 @@ function extractExternalUrlFromText(text){
   }
   return '';
 }
+const OFFICIAL_DEPT_LINKS=[
+  [/dangerous\s+drugs|nddcb/i,'https://www.nddcb.gov.lk/careers.php'],
+  [/parliament\s+of\s+sri\s+lanka/i,'https://www.parliament.lk/en/get-involved/announcement'],
+  [/government\s+information|\bdgi\b/i,'https://www.dgi.gov.lk/'],
+  [/airport\s*(?:&|and)\s*aviation|\baasl\b/i,'https://www.airport.lk/aasl/careers/careers'],
+  [/digital\s+economy|\bdttb\b/i,'https://mode.gov.lk/notices'],
+  [/southern\s+provincial\s+road|\bsprda\b/i,'https://www.prda.sp.gov.lk/'],
+  [/industrial\s+technology\s+institute|\biti\b/i,'https://www.iti.lk/vacancies/'],
+  [/central\s+bank\s+of\s+sri\s+lanka|\bcbsl\b/i,'https://www.cbsl.gov.lk/en/careers'],
+  [/sabaragamuwa/i,'https://www.psc.sg.gov.lk/'],
+  [/north\s+western\s+province|doenets|department\s+of\s+examinations/i,'https://www.doenets.lk/'],
+  [/sugathadasa|\bsnsca\b/i,'https://snsca.gov.lk/'],
+  [/fisheries\s*(?:&|and)\s*aquatic/i,'https://www.fisheriesdept.gov.lk/'],
+  [/sri\s+lanka\s+army/i,'https://www.army.lk/'],
+  [/university\s+of\s+moratuwa|\bitum\b/i,'https://itum.mrt.ac.lk/'],
+  [/eastern\s+province|\bppscep\b/i,'https://ppscep.lk/'],
+  [/central\s+province/i,'https://www.cm.cp.gov.lk/'],
+  [/ministry\s+of\s+health|health\s*(?:&|and)\s*mass\s*media/i,'https://www.health.gov.lk/'],
+  [/government\s+factory/i,'https://www.doenets.lk/'],
+  [/ports\s*(?:&|and)\s*civil\s+aviation/i,'https://www.transport.gov.lk/'],
+  [/ministry\s+of\s+justice/i,'https://www.moj.gov.lk/index.php/en/'],
+  [/western\s+provincial/i,'https://applications.doenets.lk/exams']
+];
+function resolveDepartmentFallbackUrl(job){
+  const text=((job?.department||'')+' '+(job?.title||'')).trim();
+  for(const [re,url] of OFFICIAL_DEPT_LINKS){
+    if(re.test(text))return url;
+  }
+  return 'https://documents.gov.lk/web/gazettes';
+}
 function resolveApplyUrl(job){
   if(!job)return '';
   if(job.apply_url&&isValidHttps(job.apply_url)&&!isSelfPlaceholder(job.apply_url))return job.apply_url;
   if(job.official_url&&isValidHttps(job.official_url)&&!isSelfPlaceholder(job.official_url))return job.official_url;
-  return extractExternalUrlFromText(job.description);
+  const fromDesc=extractExternalUrlFromText(job.description);
+  if(fromDesc)return fromDesc;
+  return resolveDepartmentFallbackUrl(job);
+}
+function extractPostalAddressAscii(job){
+  const rawLines=String(job?.description||'').replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean);
+  for(let i=0;i<rawLines.length;i++){
+    const line=rawLines[i];
+    if(/(பதிவுத்?\s*தபால|தபாலில்|ලියාපදිංචි\s*තැපෑල|තැපෑලෙන්|registered\s*post)/i.test(line)){
+      const parts=[];
+      const colon=line.indexOf(':');
+      if(colon!==-1){
+        const after=line.slice(colon+1).trim();
+        if(after)parts.push(after);
+      }
+      if(parts.length===0&&i+1<rawLines.length&&!/cleanlanka\.lk/i.test(rawLines[i+1])){
+        parts.push(rawLines[i+1]);
+        if(i+2<rawLines.length&&/,\s*$/.test(rawLines[i+1])&&!/cleanlanka\.lk/i.test(rawLines[i+2])){
+          parts.push(rawLines[i+2]);
+        }
+      }
+      const cleaned=parts.join(' ').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim();
+      if(cleaned.length>=8)return cleaned;
+    }
+  }
+  return '';
+}
+function pdfAscii(value){
+  return String(value==null?'':value).replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim();
+}
+function pdfEscape(str){
+  return str.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+function pdfWrap(text,maxChars){
+  const words=pdfAscii(text).split(' ').filter(Boolean);
+  if(!words.length)return [];
+  const lines=[];let cur='';
+  for(const w of words){
+    if(!cur){cur=w;}
+    else if((cur+' '+w).length<=maxChars){cur+=' '+w;}
+    else{lines.push(cur);cur=w;}
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+function buildSpecimenApplicationPdf(job){
+  const ops=[];
+  const addText=(x,y,size,bold,text)=>{
+    const t=pdfEscape(pdfAscii(text));
+    if(!t)return;
+    ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+x+' '+y+' Td ('+t+') Tj ET');
+  };
+  const addLine=(x1,y1,x2,y2,w)=>{
+    ops.push((w||0.7)+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S');
+  };
+  ops.push('0.04 0.36 0.21 rg 36 770 523 44 re f');
+  ops.push('1 1 1 rg');
+  addText(48,796,14,true,'SPECIMEN APPLICATION FORM - SRI LANKA GOVERNMENT VACANCY');
+  addText(48,780,9,false,'Clean Lanka (cleanlanka.lk) - Printable Standard Government Application Template');
+  ops.push('0 0 0 rg 0.08 0.35 0.20 RG');
+  ops.push('0.95 0.98 0.96 rg 36 654 523 108 re f 0.72 0.86 0.77 RG 0.8 w 36 654 523 108 re S');
+  ops.push('0.07 0.20 0.14 rg');
+  let y=746;
+  pdfWrap('Post Applied For: '+(job?.title||'Government Vacancy'),84).slice(0,2).forEach(l=>{addText(46,y,9.5,true,l);y-=13;});
+  pdfWrap('Department / Institution: '+(job?.department||'Sri Lanka Government'),86).slice(0,2).forEach(l=>{addText(46,y,9,false,l);y-=12;});
+  addText(46,y,9,false,'District: '+(job?.district||'All Sri Lanka')+'    |    Closing Date: '+(job?.closing_date||'See official notice'));
+  y-=12;
+  const deptUrl=resolveApplyUrl(job);
+  if(deptUrl){addText(46,y,8.5,false,'Official Website: '+deptUrl.slice(0,82));y-=12;}
+  const postal=extractPostalAddressAscii(job);
+  if(postal){
+    pdfWrap('Registered Post Address: '+postal,88).slice(0,2).forEach(l=>{addText(46,y,8.5,true,l);y-=11;});
+  }
+  ops.push('0.10 0.12 0.16 rg 0.65 0.70 0.74 RG');
+  let fy=634;
+  const fields=[
+    ['01. Name with Initials (BLOCK LETTERS):',1],
+    ['02. Full Name:',1],
+    ['03. National Identity Card (NIC) No.:',1],
+    ['04. Date of Birth & Age as at Closing Date:',1],
+    ['05. Gender & Civil Status:',1],
+    ['06. Permanent Postal Address:',2],
+    ['07. District & Grama Niladhari Division:',1],
+    ['08. Mobile / Telephone No. & Email:',1],
+    ['09. Educational Qualifications (G.C.E. O/L, A/L, Degree / NVQ / Diploma):',3],
+    ['10. Professional Qualifications & Work Experience:',3],
+    ['11. Other Relevant Qualifications / Details:',2]
+  ];
+  for(const [label,rows] of fields){
+    addText(42,fy,9.5,true,label);
+    fy-=14;
+    for(let r=0;r<rows;r++){
+      addLine(42,fy,553,fy,0.55);
+      fy-=18;
+    }
+    fy-=2;
+  }
+  fy=Math.min(fy,128);
+  addText(42,fy,8.5,false,'12. Declaration: I hereby certify that the particulars furnished by me in this application are true and accurate.');
+  fy-=24;
+  addText(42,fy,9,true,'Date: ___________________________');
+  addText(320,fy,9,true,'Signature of Applicant: ___________________________');
+  ops.push('0.35 0.42 0.39 rg');
+  addText(42,52,7.5,false,'Note: Standard specimen template generated via Clean Lanka (cleanlanka.lk). Always verify official requirements,');
+  addText(42,41,7.5,false,'prescribed format, examination fees, and closing dates at the linked official government department website.');
+
+  const stream=ops.join('\n')+'\n';
+  const objs=[
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n',
+    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+    '6 0 obj\n<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream\nendobj\n'
+  ];
+  let out='%PDF-1.4\n';
+  const offsets=[0];
+  for(const o of objs){
+    offsets.push(out.length);
+    out+=o;
+  }
+  const xrefPos=out.length;
+  out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<=objs.length;i++){
+    out+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  }
+  out+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF\n';
+  const bytes=new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&0xFF;
+  return bytes;
+}
+function downloadSpecimenApplicationPdf(job){
+  try{
+    const bytes=buildSpecimenApplicationPdf(job);
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=safePdfFilename(job?.title,'Application-Form');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(err){
+    console.error('Could not download specimen application PDF:',err);
+  }
 }
 function extractApplyInstructions(job,langCode){
   const rawLines=String(job?.description||'').replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -1156,7 +1331,7 @@ function openJobModal(job,preferredLang){
   const boxActions=document.createElement('div');
   boxActions.className='apply-box-actions';
   if(applyTarget){
-    const primary=makeLink('Official Apply ↗',applyTarget,'');
+    const primary=makeLink('Official Apply / Department Website ↗',applyTarget,'');
     if(primary)boxActions.appendChild(primary);
   }
   if(gazPdfUrl){
@@ -1164,8 +1339,15 @@ function openJobModal(job,preferredLang){
     if(gazBtn)boxActions.appendChild(gazBtn);
   }
   if(appPdfUrl){
-    const pdfBtn=makeLink('📥 Application (Download Form)',appPdfUrl,applyTarget?'light':'',appName);
+    const pdfBtn=makeLink('📥 Application Form (Download PDF)',appPdfUrl,'light',appName);
     if(pdfBtn)boxActions.appendChild(pdfBtn);
+  }else{
+    const specBtn=document.createElement('button');
+    specBtn.type='button';
+    specBtn.className='btn sm light';
+    specBtn.textContent='📥 Application Form (Download PDF)';
+    specBtn.onclick=()=>downloadSpecimenApplicationPdf(job);
+    boxActions.appendChild(specBtn);
   }
   if(boxActions.children.length)applyBox.appendChild(boxActions);
   if(applyLines.length||boxActions.children.length)body.appendChild(applyBox);
