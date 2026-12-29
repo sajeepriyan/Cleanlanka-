@@ -5403,6 +5403,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       officialApply:'Official Apply ↗',
       gazettePdf:'Gazette PDF ↗',
       applicationPdf:'Application PDF ↗',
+      howToApply:'How to Apply',
+      postChip:'📮 Registered Post',
       disclaimer:'Clean Lanka is an independent information platform. Always confirm details and apply through the official government channel.'
     },
     ta:{
@@ -5439,6 +5441,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       officialApply:'உத்தியோகபூர்வ விண்ணப்பம் ↗',
       gazettePdf:'வர்த்தமானி PDF ↗',
       applicationPdf:'விண்ணப்பப் படிவம் PDF ↗',
+      howToApply:'விண்ணப்பிக்கும் முறை',
+      postChip:'📮 பதிவுத் தபால்',
       disclaimer:'Clean Lanka ஒரு சுயாதீன தகவல் தளமாகும். விவரங்களை உறுதிப்படுத்தி உத்தியோகபூர்வ அரச வழியூடாக விண்ணப்பிக்கவும்.'
     },
     si:{
@@ -5475,6 +5479,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       officialApply:'නිල අයදුම්පත ↗',
       gazettePdf:'ගැසට් PDF ↗',
       applicationPdf:'අයදුම්පත් PDF ↗',
+      howToApply:'අයදුම් කරන ආකාරය',
+      postChip:'📮 ලියාපදිංචි තැපැල්',
       disclaimer:'Clean Lanka යනු ස්වාධීන තොරතුරු වේදිකාවකි. විස්තර තහවුරු කර නිල රජයේ මාර්ගය හරහා අයදුම් කරන්න.'
     }
   };
@@ -5510,12 +5516,68 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   function isValidHttps(value){
     try{const u=new URL(value);return u.protocol==='https:'&&!!u.hostname;}catch{return false;}
   }
+  function isSelfPlaceholder(value){
+    if(!value)return true;
+    try{const u=new URL(value);return u.hostname==='cleanlanka.lk'||u.hostname==='www.cleanlanka.lk';}catch{return false;}
+  }
+  function extractExternalUrlFromText(text){
+    const src=String(text||'');
+    const matches=src.match(/(?:https?:\/\/|www\.)[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s),;<>"]*)?|(?<![@\w.-])\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:gov\.lk|ac\.lk|lk)\b(?:\/[^\s),;<>"]*)?/gi)||[];
+    for(const raw of matches){
+      const cleaned=raw.replace(/[.,;:!?)\]]+$/,'');
+      const candidate=/^https?:\/\//i.test(cleaned)?cleaned:'https://'+cleaned;
+      if(isValidHttps(candidate)&&!isSelfPlaceholder(candidate))return candidate;
+    }
+    return '';
+  }
+  function resolveApplyUrl(job){
+    if(!job)return '';
+    if(job.apply_url&&isValidHttps(job.apply_url)&&!isSelfPlaceholder(job.apply_url))return job.apply_url;
+    if(job.official_url&&isValidHttps(job.official_url)&&!isSelfPlaceholder(job.official_url))return job.official_url;
+    return extractExternalUrlFromText(job.description);
+  }
+  function extractApplyInstructions(job,langCode){
+    const rawLines=String(job?.description||'').replace(/\r\n/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean);
+    const re=/(பதிவுத்?\s*தபால்|தபாலில்|ஒன்லைன்|ஆன்லைன்|விண்ணப்பப்\s*படிவம்|ලියාපදිංචි\s*තැපෑල|තැපෑලෙන්|මාර්ගගත|අයදුම්පත|registered\s*post|by\s*post|apply\s*(online|via|through|by|to)|send\s*(your\s*)?application|online\s*[–-]|https?:\/\/|www\.[a-z0-9.-]+\.[a-z]{2,}|\b[a-z0-9-]+\.(?:gov\.lk|ac\.lk|lk)\b)/i;
+    const collected=[];
+    for(let i=0;i<rawLines.length;i++){
+      const line=rawLines[i];
+      if(/cleanlanka\.lk/i.test(line))continue;
+      if(re.test(line)){
+        let combined=line;
+        if(/[:：]\s*$/.test(line)&&i+1<rawLines.length&&!/cleanlanka\.lk/i.test(rawLines[i+1])){
+          combined+=' '+rawLines[i+1];
+          if(i+2<rawLines.length&&/,\s*$/.test(rawLines[i+1])&&!/cleanlanka\.lk/i.test(rawLines[i+2])){
+            combined+=' '+rawLines[i+2];
+          }
+        }
+        if(!collected.includes(combined))collected.push(combined);
+      }
+    }
+    if(langCode==='ta'){
+      const ta=collected.filter(l=>/[\u0B80-\u0BFF]/.test(l));
+      if(ta.length)return ta;
+    }else if(langCode==='si'){
+      const si=collected.filter(l=>/[\u0D80-\u0DFF]/.test(l));
+      if(si.length)return si;
+    }
+    return collected;
+  }
+  function linkifyLine(line){
+    return esc(line).replace(/(https?:\/\/[^\s<),;]+|www\.[a-zA-Z0-9.-]+\.[a-z]{2,}[^\s<),;]*|(?<![@\w.-])\b[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:gov\.lk|ac\.lk|lk)\b(?:\/[^\s<),;]*)?)/g,m=>{
+      const clean=m.replace(/[.,;:!?)\]]+$/,'');
+      const tail=m.slice(clean.length);
+      const href=/^https?:\/\//i.test(clean)?clean:'https://'+clean;
+      if(isSelfPlaceholder(href))return m;
+      return '<a class="text-blue-700 font-bold underline" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+tail;
+    });
+  }
   function pdfUrl(path){
     if(!path||!/^[-a-f0-9]+\/[a-zA-Z0-9._/-]+\.pdf$/.test(path))return '';
     return SB_URL+'/storage/v1/object/public/'+BUCKET+'/'+path;
   }
   function makeSafeLink(label,url,light){
-    if(!url||!isValidHttps(url))return '';
+    if(!url||!isValidHttps(url)||isSelfPlaceholder(url))return '';
     return '<a class="cl-govt-btn'+(light?' light':'')+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
   }
   function openGovtModal(jobId){
@@ -5525,15 +5587,28 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     const bodyEl=el('homeGovtModalBody');
     if(!job||!modal||!titleEl||!bodyEl)return;
     const tr=t();
+    const lang=currentLang();
     const today=dayInColombo();
     const upcoming=!!(job.opening_date&&job.opening_date>today);
     titleEl.textContent=job.title||'Government Job';
+    const applyTarget=resolveApplyUrl(job);
+    const noticeTarget=(job.official_url&&isValidHttps(job.official_url)&&!isSelfPlaceholder(job.official_url)&&job.official_url!==applyTarget)?job.official_url:'';
+    const appPdf=pdfUrl(job.application_pdf_path);
+    const gazPdf=pdfUrl(job.gazette_pdf_path);
     const links=[
-      makeSafeLink(tr.officialNotice,job.official_url,true),
-      makeSafeLink(tr.officialApply,job.apply_url,false),
-      makeSafeLink(tr.gazettePdf,pdfUrl(job.gazette_pdf_path),true),
-      makeSafeLink(tr.applicationPdf,pdfUrl(job.application_pdf_path),true)
+      makeSafeLink(tr.officialApply,applyTarget,false),
+      makeSafeLink(tr.applicationPdf,appPdf,!!applyTarget),
+      makeSafeLink(tr.gazettePdf,gazPdf,true),
+      makeSafeLink(tr.officialNotice,noticeTarget,true)
     ].filter(Boolean).join('');
+    const applyLines=extractApplyInstructions(job,lang);
+    const howToApplyHtml=(applyLines.length||links)
+      ? '<div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-3.5 space-y-2">'+
+          '<p class="text-xs uppercase tracking-wider font-black text-emerald-900">📋 '+esc(tr.howToApply)+'</p>'+
+          (applyLines.length?'<ul class="space-y-1.5 text-xs sm:text-sm text-emerald-950">'+applyLines.map(l=>'<li class="rounded-lg bg-white border border-emerald-200 px-3 py-2 leading-relaxed">'+linkifyLine(l)+'</li>').join('')+'</ul>':'')+
+          (links?'<div class="flex flex-wrap gap-2 pt-1">'+links+'</div>':'')+
+        '</div>'
+      : '';
     bodyEl.innerHTML=
       '<div class="flex flex-wrap gap-2">'+
         '<span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold '+(upcoming?'bg-blue-50 text-blue-700':'bg-emerald-50 text-emerald-800')+'">'+esc(upcoming?tr.upcoming:tr.open)+'</span>'+
@@ -5547,7 +5622,7 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
         (job.opening_date?'<div>'+esc(tr.openingDate)+' '+esc(job.opening_date)+'</div>':'')+
         '<div>'+esc(tr.closingDate)+' '+esc(job.closing_date||tr.seeNotice)+'</div>'+
       '</div>'+
-      (links?'<div class="flex flex-wrap gap-2 pt-2">'+links+'</div>':'')+
+      howToApplyHtml+
       '<p class="text-xs text-slate-500 pt-2 border-t border-slate-100">'+esc(tr.disclaimer)+'</p>';
     modal.classList.remove('hidden');
   }
@@ -5581,10 +5656,12 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     host.innerHTML=activeGovtRows.map(j=>{
       const upcoming=!!(j.opening_date&&j.opening_date>today);
       const badge=upcoming?tr.upcoming:tr.open;
-      const primaryLink=isValidHttps(j.apply_url)?makeSafeLink(tr.apply,j.apply_url,true):makeSafeLink(tr.notice,j.official_url,true);
-      const pdfLink=makeSafeLink(tr.pdf,pdfUrl(j.gazette_pdf_path)||pdfUrl(j.application_pdf_path),true);
+      const resolvedApply=resolveApplyUrl(j);
+      const primaryLink=resolvedApply?makeSafeLink(tr.apply,resolvedApply,true):'';
+      const pdfLink=makeSafeLink(tr.pdf,pdfUrl(j.application_pdf_path)||pdfUrl(j.gazette_pdf_path),true);
+      const isPostalOnly=!resolvedApply&&!pdfLink&&/(பதிவுத்?\s*தபால்|ලියාපදිංචි\s*තැපෑල|registered\s*post)/i.test(String(j.description||''));
       return '<article class="cl-govt-card">'+
-        '<div class="cl-govt-chips"><span class="cl-govt-chip'+(upcoming?' upcoming':'')+'">'+esc(badge)+'</span><span class="cl-govt-chip">'+esc(j.district||'All Sri Lanka')+'</span></div>'+
+        '<div class="cl-govt-chips"><span class="cl-govt-chip'+(upcoming?' upcoming':'')+'">'+esc(badge)+'</span><span class="cl-govt-chip">'+esc(j.district||'All Sri Lanka')+'</span>'+(isPostalOnly?'<span class="cl-govt-chip">'+esc(tr.postChip)+'</span>':'')+'</div>'+
         '<h3 title="'+esc(j.title||'')+'">'+esc(j.title||'Government Vacancy')+'</h3>'+
         '<p class="cl-govt-dept">'+DEPT_ICO+'<span>'+esc(j.department||'Sri Lanka Government')+'</span></p>'+
         '<p class="cl-govt-close">'+DATE_ICO+esc(tr.closing)+' '+esc(j.closing_date)+'</p>'+
