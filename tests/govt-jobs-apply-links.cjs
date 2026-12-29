@@ -34,7 +34,7 @@ govtScripts.forEach(m => new vm.Script(m[1]));
 const helperBlock = govtHtml.match(/function isValidHttps\([\s\S]*?function safePdfFilename\(/);
 assert.ok(helperBlock, 'Helper functions must exist in government-jobs.html');
 const fnSource = helperBlock[0].replace(/function safePdfFilename\($/, '') +
-  '\nmodule.exports = { isValidHttps, isSelfPlaceholder, isLocalOfficialForm, extractExternalUrlFromText, resolveApplyUrl, resolveOfficialFormEntry, extractApplyInstructions, OFFICIAL_JOB_FORMS_BY_ID, OFFICIAL_JOB_FORMS_BY_PATTERN };';
+  '\nmodule.exports = { isValidHttps, isSelfPlaceholder, isLocalOfficialForm, extractExternalUrlFromText, resolveApplyUrl, resolveOfficialFormEntry, resolveApplyButtonMode, extractApplyInstructions, OFFICIAL_JOB_FORMS_BY_ID, OFFICIAL_JOB_FORMS_BY_PATTERN };';
 const ctx = { module: { exports: {} }, URL };
 vm.runInNewContext(fnSource, ctx);
 const {
@@ -43,6 +43,7 @@ const {
   extractExternalUrlFromText,
   resolveApplyUrl,
   resolveOfficialFormEntry,
+  resolveApplyButtonMode,
   extractApplyInstructions,
   OFFICIAL_JOB_FORMS_BY_ID,
   OFFICIAL_JOB_FORMS_BY_PATTERN
@@ -147,11 +148,14 @@ assert.equal(dgiRes && dgiRes.app, '/assets/govt-forms/dgi-web-editor-applicatio
 const armyRes = resolveOfficialFormEntry({ title: 'Officer Cadet Intake 97 (Degree) - Sri Lanka Army', department: 'Sri Lanka Army' });
 assert.equal(armyRes && armyRes.gaz, '/assets/govt-forms/army-intake97-notice.pdf');
 assert.equal(armyRes && armyRes.app, '/assets/govt-forms/army-intake97-application.pdf');
-// Online-only CBSL job must NOT fabricate an application form PDF
-assert.equal(
-  resolveOfficialFormEntry({ id: '0f3573f0-54eb-4d05-b9e0-4b07c04631cd', title: 'Technical Officer', department: 'Central Bank of Sri Lanka' }),
-  null
-);
+
+// Online-only CBSL job must NOT fabricate an application form PDF, and must resolve to 'online' apply mode
+const cbslJob = { id: '0f3573f0-54eb-4d05-b9e0-4b07c04631cd', title: 'Technical Officer', department: 'Central Bank of Sri Lanka' };
+const cbslRes = resolveOfficialFormEntry(cbslJob);
+assert.equal(cbslRes && cbslRes.app, undefined);
+assert.equal(resolveApplyButtonMode(cbslJob, 'https://www.cbsl.gov.lk/en/careers', ''), 'online');
+assert.equal(resolveApplyButtonMode({ id: 'aae0a2df-4cd0-4411-9397-e7328319f753', title: 'Driver', department: 'Ministry of Digital Economy' }, 'https://mode.gov.lk/notices', ''), 'cv');
+assert.equal(resolveApplyButtonMode({ id: '80d8727b-fc65-4d6a-835f-fd976a6ec597' }, 'https://www.dgi.gov.lk/contact/vacancies', '/assets/govt-forms/dgi-web-editor-application.pdf'), 'default');
 
 // Multi-line postal instruction extraction
 const multiLineJob = {
@@ -179,17 +183,19 @@ const modalMatch = indexHtml.match(/function openGovtModal\(jobId\)\{[\s\S]*?\n 
 assert.ok(modalMatch, 'openGovtModal must exist');
 const linksArr = modalMatch[0].match(/const links=\[[\s\S]*?\]/);
 assert.ok(linksArr, 'openGovtModal links array must exist');
-const idxApply = linksArr[0].indexOf('tr.officialApply');
+const idxApply = linksArr[0].indexOf('applyLabel');
 const idxGaz = linksArr[0].indexOf('tr.gazettePdf');
 const idxApp = linksArr[0].indexOf('tr.applicationPdf');
 assert.ok(idxApply > 0 && idxGaz > idxApply && idxApp > idxGaz, 'Homepage modal order must be Official Apply -> Gazette -> Application Form');
+assert.ok(indexHtml.includes('🌐 Apply Online (No PDF Form Required) ↗'), 'Homepage must include Apply Online (No PDF Form Required) label');
 
-const gIdxApply = govtHtml.indexOf("makeLink('Official Apply / Department Website ↗'");
+const gIdxApply = govtHtml.indexOf('makeLink(primaryLabel,applyTarget');
 const gIdxGaz = govtHtml.indexOf("makeLink('📄 Gazette Form (Download PDF)'");
 const gIdxApp = govtHtml.indexOf("makeLink('📥 Application Form (Download PDF)'");
 assert.ok(
   gIdxApply > 0 && gIdxGaz > gIdxApply && gIdxApp > gIdxGaz,
   'government-jobs.html modal order must be Official Apply -> Gazette -> Application Form'
 );
+assert.ok(govtHtml.includes('🌐 Apply Online (No PDF Form Required) ↗'), 'government-jobs.html must include Apply Online (No PDF Form Required) label');
 
 console.log('PASS govt-jobs-apply-links');
