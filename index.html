@@ -5408,6 +5408,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       seeNotice:'See official notice',
       officialNotice:'Official Notice ↗',
       officialApply:'Official Apply / Department Website ↗',
+      officialApplyOnline:'🌐 Apply Online (No PDF Form Required) ↗',
+      officialApplyCv:'📄 Official Website (Apply via CV – No PDF Form) ↗',
       gazettePdf:'📄 Gazette Form (Download PDF)',
       applicationPdf:'📥 Application Form (Download PDF)',
       howToApply:'How to Apply',
@@ -5446,6 +5448,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       seeNotice:'அறிவித்தலைப் பார்க்கவும்',
       officialNotice:'உத்தியோகபூர்வ அறிவித்தல் ↗',
       officialApply:'உத்தியோகபூர்வ அரச திணைக்கள தளம் ↗',
+      officialApplyOnline:'🌐 ஆன்லைனில் விண்ணப்பிக்க (PDF படிவம் தேவையில்லை) ↗',
+      officialApplyCv:'📄 உத்தியோகபூர்வ தளம் (CV மூலம் விண்ணப்பிக்க – PDF படிவம் இல்லை) ↗',
       gazettePdf:'📄 வர்த்தமானி படிவம் (Download PDF)',
       applicationPdf:'📥 விண்ணப்பப் படிவம் (Application Form)',
       howToApply:'விண்ணப்பிக்கும் முறை',
@@ -5484,6 +5488,8 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       seeNotice:'නිල නිවේදනය බලන්න',
       officialNotice:'නිල නිවේදනය ↗',
       officialApply:'නිල රජයේ වෙබ් අඩවිය / අයදුම්පත ↗',
+      officialApplyOnline:'🌐 මාර්ගගතව අයදුම් කරන්න (PDF අයදුම්පතක් අවශ්‍ය නැත) ↗',
+      officialApplyCv:'📄 නිල වෙබ් අඩවිය (CV මගින් අයදුම් කරන්න – PDF පෝරමයක් නැත) ↗',
       gazettePdf:'📄 ගැසට් පත්‍රය (Download PDF)',
       applicationPdf:'📥 අයදුම්පත (Application Form)',
       howToApply:'අයදුම් කරන ආකාරය',
@@ -5562,23 +5568,25 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
   ];
   // Real, unmodified official Sri Lankan Government Gazette / Notice & Application Form PDFs saved from official sources
   const OFFICIAL_JOB_FORMS_BY_ID={
-    '6701fce8-093c-4b25-8751-2a3bf4d1ed9a':{gaz:'/assets/govt-forms/nddcb-finance-notice.pdf'},
+    '6701fce8-093c-4b25-8751-2a3bf4d1ed9a':{gaz:'/assets/govt-forms/nddcb-finance-notice.pdf',mode:'online'},
     '0087e3ce-06ab-4cc6-8c41-2438ea945523':{gaz:'/assets/govt-forms/parliament-tech-officer-gazette.pdf',app:'/assets/govt-forms/parliament-tech-officer-application.pdf'},
     'bf9fb164-fed9-4321-8e3a-cba844146335':{gaz:'/assets/govt-forms/dgi-work-assistant-gazette.pdf',app:'/assets/govt-forms/dgi-work-assistant-application.pdf'},
     '80d8727b-fc65-4d6a-835f-fd976a6ec597':{gaz:'/assets/govt-forms/dgi-web-editor-gazette.pdf',app:'/assets/govt-forms/dgi-web-editor-application.pdf'},
     '32cc1ec7-711a-47f6-962a-fc26555d9a2a':{gaz:'/assets/govt-forms/aasl-legal-officer-notice.pdf',app:'/assets/govt-forms/aasl-legal-officer-application.pdf'},
-    'aae0a2df-4cd0-4411-9397-e7328319f753':{gaz:'/assets/govt-forms/mode-dttb-notice.pdf'},
+    'aae0a2df-4cd0-4411-9397-e7328319f753':{gaz:'/assets/govt-forms/mode-dttb-notice.pdf',mode:'cv'},
     '625ec4a4-b3a9-42e9-85bb-4329caba088e':{gaz:'/assets/govt-forms/sprda-vacancies-notice.pdf',app:'/assets/govt-forms/sprda-vacancies-application.pdf'},
     '4a923dee-506b-4c69-bd8f-8e9ea0c23770':{gaz:'/assets/govt-forms/iti-vacancies-notice.pdf',app:'/assets/govt-forms/iti-vacancies-application-si.pdf'},
     'aebd5abd-de67-4b85-86ea-3f0916afb76c':{gaz:'/assets/govt-forms/aasl-technician-notice.pdf',app:'/assets/govt-forms/aasl-technician-application.pdf'},
+    '0f3573f0-54eb-4d05-b9e0-4b07c04631cd':{mode:'online'},
     '91266404-296c-40c8-837f-91a337295744':{gaz:'/assets/govt-forms/sabaragamuwa-cdo-notice.pdf',app:'/assets/govt-forms/sabaragamuwa-cdo-application.pdf'},
-    '35547610-d5e0-4b8b-8432-ed1d1cd094f6':{gaz:'/assets/govt-forms/nwp-mso-gazette-en.pdf'},
+    '35547610-d5e0-4b8b-8432-ed1d1cd094f6':{gaz:'/assets/govt-forms/nwp-mso-gazette-en.pdf',mode:'online'},
     '01108b90-7945-4e31-adaf-faaf5ad2888c':{gaz:'/assets/govt-forms/snsca-vacancies-notice.pdf',app:'/assets/govt-forms/snsca-vacancies-application.pdf'},
     'ded7fe3a-69fc-4464-8afa-c1c519855010':{gaz:'/assets/govt-forms/fisheries-marine-engineer-gazette.pdf',app:'/assets/govt-forms/fisheries-marine-engineer-gazette.pdf'},
     '28e06c54-12dd-4f63-afea-cbf06240bd51':{gaz:'/assets/govt-forms/army-intake97-notice.pdf',app:'/assets/govt-forms/army-intake97-application.pdf'},
     '9fa49a2a-1465-427e-b89e-21d82f6a2fec':{gaz:'/assets/govt-forms/itum-vacancies-notice.pdf',app:'/assets/govt-forms/itum-vacancies-application.pdf'},
-    '6eae706d-3160-4b50-aa83-6461c27ae7e5':{gaz:'/assets/govt-forms/eastern-probation-gazette-ta.pdf'},
-    '08076f89-74d1-436d-bc28-f238ab64411d':{gaz:'/assets/govt-forms/western-mso-gazette.pdf'}
+    '6eae706d-3160-4b50-aa83-6461c27ae7e5':{gaz:'/assets/govt-forms/eastern-probation-gazette-ta.pdf',mode:'online'},
+    'e0a8cc73-3cff-472f-81c3-d754868bba74':{mode:'online'},
+    '08076f89-74d1-436d-bc28-f238ab64411d':{gaz:'/assets/govt-forms/western-mso-gazette.pdf',mode:'online'}
   };
   const OFFICIAL_JOB_FORMS_BY_PATTERN=[
     [/work\s+assistant.*government\s+information|government\s+information.*work\s+assistant/i,{gaz:'/assets/govt-forms/dgi-work-assistant-gazette.pdf',app:'/assets/govt-forms/dgi-work-assistant-application.pdf'}],
@@ -5593,11 +5601,13 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     [/marine\s+engineer.*fisheries|fisheries.*marine\s+engineer/i,{gaz:'/assets/govt-forms/fisheries-marine-engineer-gazette.pdf',app:'/assets/govt-forms/fisheries-marine-engineer-gazette.pdf'}],
     [/officer\s+cadet.*intake\s*97|intake\s*97.*army/i,{gaz:'/assets/govt-forms/army-intake97-notice.pdf',app:'/assets/govt-forms/army-intake97-application.pdf'}],
     [/\bitum\b|university\s+of\s+moratuwa/i,{gaz:'/assets/govt-forms/itum-vacancies-notice.pdf',app:'/assets/govt-forms/itum-vacancies-application.pdf'}],
-    [/dangerous\s+drugs|nddcb/i,{gaz:'/assets/govt-forms/nddcb-finance-notice.pdf'}],
-    [/digital\s+economy|\bdttb\b/i,{gaz:'/assets/govt-forms/mode-dttb-notice.pdf'}],
-    [/north\s+western\s+province.*mso|mso.*north\s+western/i,{gaz:'/assets/govt-forms/nwp-mso-gazette-en.pdf'}],
-    [/eastern\s+province.*probation|probation.*eastern\s+province/i,{gaz:'/assets/govt-forms/eastern-probation-gazette-ta.pdf'}],
-    [/western\s+provinc.*mso|mso.*western\s+provinc/i,{gaz:'/assets/govt-forms/western-mso-gazette.pdf'}]
+    [/dangerous\s+drugs|nddcb/i,{gaz:'/assets/govt-forms/nddcb-finance-notice.pdf',mode:'online'}],
+    [/digital\s+economy|\bdttb\b/i,{gaz:'/assets/govt-forms/mode-dttb-notice.pdf',mode:'cv'}],
+    [/central\s+bank\s+of\s+sri\s+lanka|\bcbsl\b/i,{mode:'online'}],
+    [/north\s+western\s+province.*mso|mso.*north\s+western/i,{gaz:'/assets/govt-forms/nwp-mso-gazette-en.pdf',mode:'online'}],
+    [/eastern\s+province.*probation|probation.*eastern\s+province/i,{gaz:'/assets/govt-forms/eastern-probation-gazette-ta.pdf',mode:'online'}],
+    [/b\.?ed\.?.*central\s+province|central\s+province.*b\.?ed/i,{mode:'online'}],
+    [/western\s+provinc.*mso|mso.*western\s+provinc/i,{gaz:'/assets/govt-forms/western-mso-gazette.pdf',mode:'online'}]
   ];
   function isLocalOfficialForm(url){
     return /^\/assets\/govt-forms\/[a-zA-Z0-9._-]+\.pdf$/i.test(String(url||'').trim());
@@ -5610,6 +5620,14 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
       if(re.test(text))return entry;
     }
     return null;
+  }
+  function resolveApplyButtonMode(job,applyTarget,appPdf){
+    if(appPdf)return 'default';
+    const entry=resolveOfficialFormEntry(job);
+    if(entry?.mode==='online'||entry?.mode==='cv')return entry.mode;
+    if(/(doenets\.lk|ppscep\.lk|cm\.cp\.gov\.lk|cbsl\.gov\.lk|nddcb\.gov\.lk|slida\.lk)/i.test(String(applyTarget||'')))return 'online';
+    if(/(online\s+only|apply\s+online|ஒன்லைனில்|ஆன்லைனில்|මාර්ගගත)/i.test(String(job?.description||'')))return 'online';
+    return 'default';
   }
   function resolveDepartmentFallbackUrl(job){
     const text=((job?.department||'')+' '+(job?.title||'')).trim();
@@ -5698,8 +5716,10 @@ body.admin-dashboard-mode #clDashboardHomeButton{display:none!important}
     const officialForms=resolveOfficialFormEntry(job);
     const gazPdf=pdfUrl(job.gazette_pdf_path,gazName)||(officialForms?.gaz||'');
     const appPdf=pdfUrl(job.application_pdf_path,appName)||(officialForms?.app||'');
+    const applyMode=resolveApplyButtonMode(job,applyTarget,appPdf);
+    const applyLabel=applyMode==='online'?tr.officialApplyOnline:(applyMode==='cv'?tr.officialApplyCv:tr.officialApply);
     const links=[
-      makeSafeLink(tr.officialApply,applyTarget,false),
+      makeSafeLink(applyLabel,applyTarget,false),
       makeSafeLink(tr.gazettePdf,gazPdf,true,gazName),
       makeSafeLink(tr.applicationPdf,appPdf,true,appName),
       makeSafeLink(tr.officialNotice,noticeTarget,true)
